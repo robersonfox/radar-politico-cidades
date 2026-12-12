@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 
 export const NIP98_KIND = 27235;
 
-export function cabecalhoNip98({ assinar, url, metodo, corpo, agora = Math.floor(Date.now() / 1000) }) {
+export async function cabecalhoNip98({ assinar, url, metodo, corpo, agora = Math.floor(Date.now() / 1000) }) {
   const payload = createHash('sha256').update(corpo).digest('hex');
-  const evento = assinar({
+  const evento = await assinar({
     kind: NIP98_KIND,
     created_at: agora,
     tags: [['u', url], ['method', metodo], ['payload', payload]],
@@ -16,9 +16,9 @@ export function cabecalhoNip98({ assinar, url, metodo, corpo, agora = Math.floor
 export async function invalidarCache({ assinar, baseUrl, http = fetch, esperar = (ms) => new Promise((r) => setTimeout(r, ms)), maxEsperaSegundos = 90 }) {
   const url = `${baseUrl}/api/cache/invalidate`;
   const corpo = Buffer.from('{}', 'utf8');
-  const enviar = () => http(url, {
+  const enviar = async () => http(url, {
     method: 'POST',
-    headers: { Authorization: cabecalhoNip98({ assinar, url, metodo: 'POST', corpo }), 'Content-Type': 'application/json' },
+    headers: { Authorization: await cabecalhoNip98({ assinar, url, metodo: 'POST', corpo }), 'Content-Type': 'application/json' },
     body: corpo,
   });
   let resposta = await enviar();

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node publicar/perfil.mjs [--publicar] [--relay wss://...] [--config caminho]
 // Busca o perfil atual nos relays de leitura, mescla com o config (preserva os demais campos) e mostra a diferença antes de assinar.
-import { pedirAssinante } from './lib/chave.mjs';
+import { escolherAssinante } from './lib/assinador.mjs';
 import { montarPerfil } from './lib/eventos.mjs';
 import { fechar } from './lib/relays.mjs';
 import { perguntar } from './lib/terminal.mjs';
@@ -15,7 +15,7 @@ async function principal() {
   mostrarDiffDoPerfil(montarPerfil(remoto, cfg.perfil, 0).diff);
   if (!args.tem('publicar')) return console.log('Validação concluída. Nada foi assinado nem enviado (use --publicar para publicar).');
 
-  const assinante = await pedirAssinante(cfg.perfil.pubkey);
+  const assinante = await escolherAssinante(args, cfg.perfil.pubkey);
   try {
     console.log(`Relays: ${ctx.relays.join(', ')}`);
     if (!['', 's', 'sim'].includes((await perguntar('Publicar o perfil com essas mudanças [S/n]? ')).toLowerCase())) return console.log('Cancelado. Nada foi enviado.');
@@ -24,7 +24,7 @@ async function principal() {
     fechar(conexoes);
     if (!ok) process.exitCode = 1;
   } finally {
-    assinante.descartar();
+    await assinante.descartar();
   }
 }
 

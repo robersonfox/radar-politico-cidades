@@ -52,14 +52,14 @@ async function enviar(conexoes, assinado, rotulo) {
 export async function publicarPerfil({ cfg, assinante, conexoes, perfilRemoto, criadoEm }) {
   const { modelo, diff } = montarPerfil(perfilRemoto, cfg.perfil, criadoEm);
   mostrarDiffDoPerfil(diff);
-  return enviar(conexoes, assinante.assinar(modelo), 'perfil (kind 0)');
+  return enviar(conexoes, await assinante.assinar(modelo), 'perfil (kind 0)');
 }
 
 export async function publicarArtigos({ cfg, assinante, conexoes, itens, criadosEm, agora, pausaMs }) {
   let ok = 0;
   for (const [i, { artigo, markdown }] of itens.entries()) {
     const modelo = montarArtigo(artigo, markdown, { pubkey: cfg.perfil.pubkey, baseUrl: cfg.baseUrl, handle: cfg.perfil.handle, agora, criadoEm: criadosEm[i] });
-    if (!(await enviar(conexoes, assinante.assinar(modelo), `artigo ${artigo.d}`))) return { ok, falhou: artigo.d };
+    if (!(await enviar(conexoes, await assinante.assinar(modelo), `artigo ${artigo.d}`))) return { ok, falhou: artigo.d };
     ok += 1;
     await pausa(pausaMs);
   }
@@ -74,7 +74,7 @@ export async function publicarWiki({ cfg, assinante, conexoes, itens, criadosEm,
   for (const [i, { nome, d, evento }] of itens.entries()) {
     if (feitos.has(nome)) continue;
     const modelo = { kind: KIND_WIKI, created_at: criadosEm[i], tags: evento.tags, content: conteudoDaWiki(evento.content, { baseUrl: cfg.baseUrl, pubkey: cfg.perfil.pubkey, d }) };
-    if (!(await enviar(conexoes, assinante.assinar(modelo), `wiki ${nome}`))) return { ok, falhou: nome };
+    if (!(await enviar(conexoes, await assinante.assinar(modelo), `wiki ${nome}`))) return { ok, falhou: nome };
     appendFileSync(cfg.arquivoLogWiki, `${nome}\n`);
     ok += 1;
     await pausa(pausaMs);
@@ -86,7 +86,7 @@ export async function apagarPaginas({ cfg, assinante, conexoes, relaysLeitura, d
   const { eventos } = await consultarVarios(relaysLeitura, [{ kinds: [KIND_WIKI], authors: [cfg.perfil.pubkey], '#d': ds }]);
   console.log(`Versões encontradas nos relays: ${eventos.length}`);
   const tags = [...ds.map((d) => ['a', `${KIND_WIKI}:${cfg.perfil.pubkey}:${d}`]), ...eventos.map((e) => ['e', e.id]), ['k', String(KIND_WIKI)]];
-  return enviar(conexoes, assinante.assinar({ kind: 5, created_at: criadoEm, tags, content: 'página removida' }), `exclusão de ${ds.length} páginas`);
+  return enviar(conexoes, await assinante.assinar({ kind: 5, created_at: criadoEm, tags, content: 'página removida' }), `exclusão de ${ds.length} páginas`);
 }
 
 const porD = (eventos) => {

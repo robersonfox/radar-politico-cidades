@@ -76,6 +76,31 @@ Para remover páginas que não existem mais: `node publicar/wiki.mjs --apagar <d
 - Mensagens de erro não repetem o texto digitado.
 - Não entregue a chave a agentes de IA, não cole em conversas nem em arquivos do projeto.
 
+## Assinatura remota (NIP-46): opcional
+
+No computador, o caminho mais simples continua sendo o padrão: digitar a chave (nsec) no terminal, como descrito acima. A assinatura remota serve a quem já tem um assinador remoto e prefere que a chave privada nunca passe por este processo, por exemplo um serviço web de assinatura ou um bunker que a própria pessoa rode em outra máquina. Funciona com qualquer assinador que aceite `bunker://` ou `nostrconnect://` (NIP-46, criptografia NIP-44); não foi testado com nenhum aplicativo ou serviço específico.
+
+Opções (valem para `tudo.mjs`, `perfil.mjs`, `artigos.mjs`, `wiki.mjs` e `invalidar-cache.mjs`):
+
+| Opção | O que faz |
+|---|---|
+| `--assinador local` | Padrão: a nsec é digitada no terminal. |
+| `--assinador bunker` | Pede, em prompt oculto, a URI `bunker://<pubkey>?relay=...&secret=...` do seu assinador. |
+| `--assinador nostrconnect --relay-signer wss://...` | Gera e imprime em texto uma URI `nostrconnect://...`. Cole-a no navegador ou no assinador do computador e aprove a conexão (espera até 180 s). `--relay-signer` pode ser repetido. A URI pede permissão só para `sign_event` dos kinds usados (0, 30023, 30818 e 27235; na exclusão de páginas, só o kind 5) e não contém chave privada. |
+| `--tempo-assinatura <segundos>` | Limite de espera por cada assinatura (padrão 120). |
+
+Regras:
+
+- A URI `bunker://` contém um segredo de conexão. Ela é digitada ou colada pela pessoa em prompt oculto, só em terminal interativo: nunca por argumento, variável de ambiente, arquivo ou pipe. Não é impressa, gravada em log nem repetida em mensagens de erro.
+- O par de chaves do cliente NIP-46 é efêmero: gerado a cada execução, só em memória.
+- Relays do assinador precisam ser `wss://` (`ws://` só em localhost).
+- A conta devolvida pelo assinador (`get_public_key`, e não a da URI) precisa ser igual a `perfil.pubkey`; senão o comando aborta antes de assinar qualquer coisa.
+- Sem `--publicar` nada conecta a assinador algum; com `--publicar` ainda é preciso digitar `publicar`.
+- As assinaturas são pedidas uma de cada vez, com contador de progresso. O evento devolvido é conferido (mesmo kind, conteúdo, tags e `created_at` pedidos); se vier diferente, o comando para.
+- Erros mostram se o assinador recusou, se o relay dele está fora do ar ou se o tempo esgotou.
+
+Limites: o assinador precisa aprovar cada evento, ou a pessoa precisa conceder permissão por kind. Uma publicação completa tem dezenas de eventos; se o assinador não permitir autoaprovar por kind, serão dezenas de aprovações. Se uma etapa falhar no meio, use as instruções de retomada de sempre.
+
 ## Cache do servidor do The Hakon e invalidação
 
 O The Hakon guarda páginas em cache por algum tempo, então uma publicação nova pode demorar a aparecer. O `tudo.mjs` faz a invalidação automaticamente ao final. Para fazer à parte: `node publicar/invalidar-cache.mjs --publicar`.
@@ -92,4 +117,4 @@ Mostra, para wiki e artigos, quantos itens estão iguais, diferentes, faltando o
 
 ## Testes
 
-`npm test` roda os testes automatizados. Nenhum deles usa a internet ou chaves reais; usam chaves geradas na hora e um relay local em memória.
+`npm test` roda os testes automatizados. Nenhum deles usa a internet ou chaves reais; usam chaves geradas na hora, um relay local em memória e, na assinatura remota, um assinador falso em processo.

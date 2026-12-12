@@ -4,7 +4,7 @@
 // Sem --publicar só valida: não pede chave e não abre conexão de escrita.
 import { carregarWiki } from './lib/conteudo.mjs';
 import { sequenciaDeTempos } from './lib/eventos.mjs';
-import { pedirAssinante } from './lib/chave.mjs';
+import { escolherAssinante } from './lib/assinador.mjs';
 import { fechar } from './lib/relays.mjs';
 import { perguntar } from './lib/terminal.mjs';
 import { apagarPaginas, conectarComAviso, contextoComum, falhar, publicarWiki } from './lib/etapas.mjs';
@@ -19,7 +19,7 @@ async function apagar(ctx) {
     console.log('Validação concluída. Nada foi assinado nem enviado (use --publicar junto com --apagar para enviar).');
     return;
   }
-  const assinante = await pedirAssinante(cfg.perfil.pubkey);
+  const assinante = await escolherAssinante(args, cfg.perfil.pubkey, { kinds: [5] });
   try {
     console.log(`Relays: ${ctx.relays.join(', ')}`);
     if (!['', 's', 'sim'].includes((await perguntar('Apagar [S/n]? ')).toLowerCase())) return console.log('Cancelado. Nada foi enviado.');
@@ -28,7 +28,7 @@ async function apagar(ctx) {
     fechar(conexoes);
     if (!ok) process.exitCode = 1;
   } finally {
-    assinante.descartar();
+    await assinante.descartar();
   }
 }
 
@@ -44,7 +44,7 @@ async function principal() {
   if (plano.erros.length > 0) process.exit(1);
   if (!args.tem('publicar')) return console.log('Validação concluída. Nada foi assinado nem enviado (use --publicar para publicar).');
 
-  const assinante = await pedirAssinante(cfg.perfil.pubkey);
+  const assinante = await escolherAssinante(args, cfg.perfil.pubkey);
   try {
     console.log(`\nEventos: ${plano.itens.length} (kind 30818, identificador @${cfg.perfil.handle})`);
     console.log(`Relays: ${ctx.relays.join(', ')}`);
@@ -56,7 +56,7 @@ async function principal() {
     console.log(`\nConcluído: ${r.ok} publicados${r.falhou ? `, falhou em ${r.falhou}. Para continuar de onde parou: --retomar` : '.'}`);
     if (r.falhou) process.exitCode = 1;
   } finally {
-    assinante.descartar();
+    await assinante.descartar();
   }
 }
 
