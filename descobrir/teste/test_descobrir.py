@@ -1,0 +1,176 @@
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.dont_write_bytecode = True
+import descobrir as d
+
+MUNICIPIOS = json.dumps([
+    {"id": 9900001, "nome": "Cidade Exemplo"},
+    {"id": 9900002, "nome": "São José do Exemplo"},
+    {"id": 9900003, "nome": "Vila Exemplar"},
+])
+HTML_CAMARA = "<html><head><title>Câmara Municipal de Cidade Exemplo</title></head><body>Bem-vindo</body></html>"
+HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
+
+
+class Falso(d.Cliente):
+    """Cliente com respostas simuladas; registra as URLs pedidas."""
+
+    def __init__(self, respostas):
+        super().__init__(pausa=0)
+        self.respostas, self.pedidos = respostas, []
+
+    def buscar(self, url):
+        self.pedidos.append(url)
+        r = self.respostas.get(url)
+        if r is None:
+            raise OSError("sem rota")
+        return r
+
+
+class Entrada(unittest.TestCase):
+    def test_formas(self):
+        self.assertEqual(d.interpretar_entrada("cidade exemplo mg"), ("cidade exemplo", "MG"))
+        self.assertEqual(d.interpretar_entrada("Cidade Exemplo/mg"), ("Cidade Exemplo", "MG"))
+
+    def test_uf_invalida(self):
+        with self.assertRaises(d.DescobrirErro):
+            d.interpretar_entrada("Cidade Exemplo XX")
+        with self.assertRaises(d.DescobrirErro):
+            d.interpretar_entrada("Cidade")
+
+
+class Municipio(unittest.TestCase):
+    def cliente(self):
+        return Falso({d.IBGE_URL.format(uf="MG"): (200, "u", MUNICIPIOS, "application/json")})
+
+    def test_sem_acento_e_caixa(self):
+        m = d.resolver_municipio(self.cliente(), "SAO JOSE DO EXEMPLO", "MG")
+        self.assertEqual(m, {"codigo": "9900002", "nome": "São José do Exemplo"})
+
+    def test_parecido_lista_e_para(self):
+        with self.assertRaises(d.DescobrirErro) as e:
+            d.resolver_municipio(self.cliente(), "Vila Exemplo", "MG")
+        self.assertIn("Vila Exemplar", str(e.exception))
+
+    def test_inexistente(self):
+        with self.assertRaises(d.DescobrirErro):
+            d.resolver_municipio(self.cliente(), "Zzzz", "MG")
+
+    def test_ambiguo(self):
+        dup = json.dumps([{"id": 1, "nome": "Cidade Exemplo"}, {"id": 2, "nome": "Cidade  Exemplo"}])
+        c = Falso({d.IBGE_URL.format(uf="MG"): (200, "u", dup, "")})
+        with self.assertRaises(d.DescobrirErro) as e:
+            d.resolver_municipio(c, "Cidade Exemplo", "MG")
+        self.assertIn("ambíguo", str(e.exception))
+
+
+class Candidatos(unittest.TestCase):
+    def test_padroes(self):
+        c = d.gerar_candidatos("São José do Exemplo", "MG")
+        self.assertIn("https://saojosedoexemplo.mg.leg.br/", c)
+        self.assertIn("https://www.saojosedoexemplo.mg.leg.br/", c)
+        self.assertIn("https://camarasaojosedoexemplo.mg.gov.br/", c)
+        self.assertIn("https://sapl.saojosedoexemplo.mg.leg.br/", c)
+
+
+class Verificacao(unittest.TestCase):
+    def test_aceita(self):
+        self.assertTrue(d.verificar_site(HTML_CAMARA, "Cidade Exemplo"))
+
+    def test_descarta_outro_municipio_e_pagina_qualquer(self):
+        self.assertFalse(d.verificar_site(HTML_CAMARA, "Vila Exemplar"))
+        self.assertFalse(d.verificar_site("<title>Loja</title>Cidade Exemplo", "Cidade Exemplo"))
+
+
+class Fluxo(unittest.TestCase):
+    def respostas(self, html, api=None):
+        r = {d.IBGE_URL.format(uf="XX".replace("XX", "MG")): (200, "u", MUNICIPIOS, "")}
+        r["https://cidadeexemplo.mg.leg.br/"] = (200, "https://cidadeexemplo.mg.leg.br/", html, "text/html")
+        if api is not None:
+            r["https://sapl.cidadeexemplo.xx.leg.br/api/parlamentares/legislatura/?format=json"] = api
+            r["https://cidadeexemplo.mg.leg.br/api/parlamentares/legislatura/?format=json"] = api
+        return r
+
+    def test_sapl_identificado(self):
+        api = (200, "u", json.dumps({"count": 0, "results": []}), "application/json")
+        c = Falso(self.respostas(HTML_SAPL, api))
+        res = d.descobrir(c, "Cidade Exemplo/MG")
+        self.assertEqual(res["municipio"]["codigo"], "9900001")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "SAPL")
+        self.assertEqual(site["sapl_url"], "https://sapl.cidadeexemplo.xx.leg.br")
+        bloco = d.bloco_config(res, site)
+        self.assertEqual(bloco["camara"]["url_base"], "https://cidadeexemplo.mg.leg.br")
+        self.assertEqual(bloco["cidade"], {"nome": "Cidade Exemplo", "uf": "MG"})
+        self.assertIn("CONFIRME", d.relatorio(res))
+
+    def test_plataforma_desconhecida(self):
+        c = Falso(self.respostas(HTML_CAMARA))
+        res = d.descobrir(c, "Cidade Exemplo MG")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "desconhecida")
+        self.assertNotIn("sapl_url", d.bloco_config(res, site)["camara"])
+        self.assertIn("sinais", d.relatorio(res))
+
+    def test_nenhum_candidato(self):
+        c = Falso({d.IBGE_URL.format(uf="MG"): (200, "u", MUNICIPIOS, "")})
+        res = d.descobrir(c, "Cidade Exemplo MG")
+        self.assertEqual(res["sites"], [])
+        self.assertIn("--url", d.relatorio(res))
+
+    def test_url_pula_candidatos(self):
+        r = self.respostas(HTML_CAMARA)
+        r["https://camara.exemplo.invalid/"] = (200, "https://camara.exemplo.invalid/", HTML_CAMARA, "")
+        c = Falso(r)
+        res = d.descobrir(c, "Cidade Exemplo MG", url="https://camara.exemplo.invalid/")
+        self.assertEqual(len(res["sites"]), 1)
+        self.assertNotIn("https://cidadeexemplo.mg.leg.br/", c.pedidos)
+
+
+class Pausa(unittest.TestCase):
+    def test_pausa_minima_entre_requisicoes(self):
+        class Resp:
+            status = 200
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def geturl(self):
+                return "https://exemplo.invalid/"
+
+            def read(self, n):
+                return b"ok"
+
+        esperas, relogio = [], [100.0]
+        original = d.urllib.request.urlopen
+        d.urllib.request.urlopen = lambda req, timeout: Resp()
+        try:
+            c = d.Cliente(pausa=2.0, dormir=esperas.append, agora=lambda: relogio[0])
+            c.buscar("https://exemplo.invalid/")
+            self.assertEqual(esperas, [])
+            relogio[0] += 0.5
+            c.buscar("https://exemplo.invalid/")
+            self.assertAlmostEqual(esperas[0], 1.5)
+        finally:
+            d.urllib.request.urlopen = original
+
+
+class Origem(unittest.TestCase):
+    def test_remove_porta_padrao(self):
+        self.assertEqual(d.origem("https://www.exemplo.invalid:443/x"), "https://www.exemplo.invalid")
+        self.assertEqual(d.origem("http://www.exemplo.invalid:80/"), "http://www.exemplo.invalid")
+
+    def test_mantem_porta_diferente_da_padrao(self):
+        self.assertEqual(d.origem("https://www.exemplo.invalid:8443/"), "https://www.exemplo.invalid:8443")
+
+
+if __name__ == "__main__":
+    unittest.main()

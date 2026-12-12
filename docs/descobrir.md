@@ -1,0 +1,33 @@
+# Descobrir a câmara de uma cidade
+
+`descobrir/descobrir.py` encontra o código IBGE do município, o site da câmara e a plataforma usada. Só usa a biblioteca padrão do Python 3.10+.
+
+```
+python3 descobrir/descobrir.py "Cidade Exemplo MG"
+python3 descobrir/descobrir.py "Cidade Exemplo/MG"
+python3 descobrir/descobrir.py "Cidade Exemplo/MG" --url https://camara.exemplo.invalid
+```
+
+Maiúsculas, minúsculas e acentos não importam; a UF é a sigla.
+
+## O que faz
+
+1. Consulta a API de localidades do IBGE e compara os nomes sem acento. Se o nome for ambíguo ou só houver nomes parecidos, lista as opções e para.
+2. Monta endereços candidatos com padrões comuns (`<slug>.<uf>.leg.br`, `www.` do mesmo, `camara<slug>.<uf>.gov.br`, `<slug>.cam.<uf>.gov.br`, `camaramunicipal<slug>.<uf>.gov.br`, `sapl.<slug>.<uf>.leg.br`) e testa um por vez, com pausa de 2 segundos.
+3. Aceita só o site cujo título ou texto contém "Câmara Municipal" e o nome do município.
+4. Identifica a plataforma: SAPL (quando `/api/parlamentares/legislatura/` responde JSON) ou "desconhecida", listando os sinais encontrados.
+5. Imprime o relatório e um bloco JSON com os campos que iriam para `cidade.config.json`.
+
+Com `--url`, o passo 2 é pulado: o endereço informado é só verificado e identificado.
+
+## O que não faz
+
+Não grava o `cidade.config.json`. A pessoa dona do projeto deve confirmar que o site é o oficial da câmara antes de seguir. Se nenhum candidato servir, informe a URL com `--url`.
+
+## Testes
+
+```
+python3 -m unittest discover -s descobrir/teste
+```
+
+Os testes usam respostas simuladas e não acessam a rede.

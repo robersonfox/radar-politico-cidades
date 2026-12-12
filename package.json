@@ -1,0 +1,18 @@
+{
+  "name": "radar-politico-cidades",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas para publicar no The Hakon a wiki e os artigos com dados públicos de uma câmara municipal.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test publicar/teste/*.test.mjs"
+  },
+  "dependencies": {
+    "nostr-tools": "^2.24.2",
+    "ws": "^8.18.0"
+  }
+}

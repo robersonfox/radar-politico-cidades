@@ -1,0 +1,28 @@
+# Roteiro para agentes de IA
+
+Este roteiro serve para qualquer agente de IA que ajude uma pessoa a criar a wiki de dados públicos da câmara municipal da sua cidade. Leia também o [`README.md`](README.md).
+
+## Papéis
+
+- **Pessoa dona do projeto:** escolhe a cidade, confirma o site oficial, revisa o resultado e publica com a própria chave.
+- **Agente de IA (você):** descobre, coleta, gera, confere e prepara tudo. Para antes da publicação.
+
+## Passo a passo
+
+1. **Cidade.** Peça à pessoa o nome da cidade e a UF (ou a URL da câmara, se ela já souber).
+2. **Descobrir.** Rode `python3 descobrir/descobrir.py "Nome da Cidade UF"` (ou com `--url <endereço>`). Mostre o relatório e peça que a pessoa **confirme que o site é o oficial da câmara**. Detalhes em [`docs/descobrir.md`](docs/descobrir.md). Se nada for encontrado, procure o site pela web e passe a URL em `--url`.
+3. **Configuração.** Crie `cidade.config.json` (modelo: `cidade.config.exemplo.json`; campos em [`docs/cidade-config.md`](docs/cidade-config.md)) em um **diretório de trabalho fora deste repositório clonado**. Dados reais da cidade nunca entram no repositório público. Use `CIDADE_CONFIG`, `DADOS_TRATADO` e `SAIDA_DIR` (veja `wiki/roda.sh`) e `--config` nos comandos de `publicar/` para apontar para esse diretório.
+4. **Coleta.** Use o conector da plataforma. Hoje existe o de SAPL, descrito em [`docs/coletor-sapl.md`](docs/coletor-sapl.md). Se a plataforma for outra, avise a pessoa de que falta conector e proponha criar um, respeitando [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md).
+5. **Geração.** Rode `bash wiki/roda.sh`. Confira os totais (vereadores, sessões, documentos) contra o site da câmara e confira o resultado do verificador.
+6. **Revisão.** Leia uma amostra das páginas geradas. Neutralidade: sem nota, ranking nem adjetivos; ordem alfabética ou cronológica.
+7. **Plano.** Rode `node publicar/tudo.mjs --config <caminho do config>` **sem** `--publicar` e mostre o plano (quantidades, perfil, relays).
+8. **PARE.** Peça que a pessoa rode o comando de publicação (`node publicar/tudo.mjs --publicar ...`) no próprio terminal e digite a chave (nsec) ali.
+
+## Regras do agente
+
+- Nunca peça, leia, receba, mostre ou guarde a nsec. Se a pessoa colar uma chave na conversa, não use e oriente a gerar outra.
+- Nunca assine nem envie eventos.
+- Coleta educada: uma requisição por vez, pausa de 2 segundos, User-Agent identificado e cache das respostas.
+- Só dados públicos. Dos vereadores, apenas nome parlamentar, partido e cargo: nada de CPF, telefone, e-mail ou endereço.
+- Textos oficiais literais, sem reescrever. Nunca deduza votos.
+- Dados reais da cidade ficam fora do repositório público.
