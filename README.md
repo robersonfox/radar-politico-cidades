@@ -1,8 +1,6 @@
 # radar-politico-cidades
 
-Ferramentas e um guia para que qualquer pessoa adicione uma cidade ao [The Hakon](https://thehakon.com) (rede Nostr): uma wiki com os dados públicos da câmara municipal, sempre com o link da fonte oficial.
-
-**Estado: em construção.** A fase 1 está pronta: configuração da cidade, geradores da wiki e dos artigos, validador e publicação por script. Ainda faltam o coletor de dados (por plataforma de câmara) e o roteiro do agente de IA.
+Ferramentas e um guia para que qualquer pessoa adicione uma cidade ao [The Hakon](https://thehakon.com): uma wiki com os dados públicos da câmara municipal.
 
 ## Ideia
 
@@ -12,6 +10,7 @@ Quem quiser criar a wiki da própria cidade precisa apenas de:
 2. um agente de IA que siga o roteiro deste repositório;
 3. o endereço do site da câmara municipal.
 
+## Como funciona
 O agente identifica a plataforma do site, coleta os dados publicados, confere os totais, gera as páginas da wiki e os artigos, valida tudo e deixa pronto o comando de publicação. A chave privada é digitada pela própria pessoa, no terminal dela, na hora de publicar. Ela nunca é entregue ao agente.
 
 ## Experimente com a cidade de exemplo
