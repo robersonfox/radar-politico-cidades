@@ -38,6 +38,8 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 
 ## Documentação
 
+- [`AGENTS.md`](AGENTS.md): roteiro para o agente de IA que monta a wiki de uma cidade.
+- [`docs/descobrir.md`](docs/descobrir.md): descobrir o site e a plataforma da câmara.
 - [`docs/cidade-config.md`](docs/cidade-config.md): campos da configuração.
 - [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md): formato dos dados que os geradores leem.
 - [`docs/estrutura-da-wiki.md`](docs/estrutura-da-wiki.md): páginas e hierarquia da wiki.

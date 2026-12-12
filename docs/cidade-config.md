@@ -21,6 +21,7 @@ A chave privada (nsec) nunca entra neste arquivo: só a chave pública (`pubkey`
 | `camara.url_base` | sim | Endereço do site da câmara, sem barra final. Todo link da wiki deve ser deste domínio |
 | `camara.legislatura` | sim | Texto da legislatura. Ex.: `2025-2028` |
 | `camara.inicio_legislatura` | não | Data de início (`AAAA-MM-DD`) |
+| `camara.sapl_url` | não | Endereço do SAPL da câmara (sem `/api`), usado só pelo coletor `coletor/sapl.py`. Ex.: `https://sapl.exemplo.invalid` |
 | `camara.url_vereadores`, `url_sessoes`, `url_comissoes`, `url_documentos` | não | Páginas de lista no site da câmara, usadas nos links de "Fonte". Se faltarem, vale `url_base` |
 | `perfil.handle` | sim | Identificador do perfil no The Hakon, sem `@` |
 | `perfil.pubkey` | sim | Chave pública hexadecimal (64 caracteres) |
