@@ -1,0 +1,113 @@
+{
+ "_origem": "Tabela 1 do artigo citado em 'fonte', conferida na página HTML do SciELO, incluindo AGIR, NOVO, PDT e REDE. Só estes 9 partidos constam neste arquivo; para incluir outros, acrescente a linha da Tabela 1 com os mesmos campos.",
+ "fonte": {
+  "titulo": "O desaparecimento do centro ideológico no sistema partidário brasileiro: a classificação mais atualizada dos experts",
+  "autoria": "Bruno Bolognesi (UFPR), Ednaldo Ribeiro (UEM), Adriano Codato (UFPR), Bruno Fernando da Silva (UFPR)",
+  "veiculo": "Opinião Pública (Revista do CESOP, Unicamp), v. 31, 2025, e31120",
+  "ano": 2025,
+  "doi": "10.1590/1807-0191202531120",
+  "url": "http://www.scielo.br/j/op/a/hv8GBg9hfCCZLwcWktfYhtC/?lang=pt",
+  "dados_abertos": "Harvard Dataverse, doi:10.7910/DVN/MFIXKW (informado pelo artigo; não conferido diretamente)",
+  "licenca": "CC BY 4.0 (declarada no artigo)",
+  "acesso": "11/12/2026",
+  "metodo": "Expert survey online com cientistas políticos brasileiros e brasilianistas (lista da ABCP; 978 questionários enviados, retorno de 48,8% em 2022). Duas ondas (julho de 2018 e 2022). Escala de 11 pontos, de 0 (extrema esquerda) a 10 (extrema direita). Categoria atribuída pela média (coluna 'média ponderada', ajustada pela razão entre as médias de 2018 e 2022).",
+  "categorias_originais": [
+   "extrema esquerda (0 a 1,5)",
+   "esquerda (1,51 a 3)",
+   "centro-esquerda (3,01 a 4,49)",
+   "centro (4,5 a 5,5)",
+   "centro-direita (5,51 a 7)",
+   "direita (7,01 a 8,5)",
+   "extrema direita (8,51 a 10)"
+  ],
+  "observacao_geral": "Tabela 1 conferida na página HTML do SciELO (leitura automatizada); PDF não conferido. 'Extrema' é só faixa numérica, segundo o artigo, sem relação com posição antissistema."
+ },
+ "partidos": {
+  "AVANTE": {
+   "categoria_na_fonte": "centro-direita",
+   "media_2018": 6.32,
+   "media_2022": 6.47,
+   "media_ponderada": 6.667,
+   "trecho": "Linha AVANTE da Tabela 1: 6.32 | 6.47 | 6,667 | centro-direita",
+   "localizacao": "Seção Resultados, Tabela 1 (colunas Média 2018, Média 2022, Média ponderada, Ideologia categórica)",
+   "observacao": "Categoria igual com média bruta de 2022 (6,47) e com a ponderada."
+  },
+  "PP": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 8.2,
+   "media_2022": 8.15,
+   "media_ponderada": 8.398,
+   "trecho": "Linha PROGRE da Tabela 1: 8.20 | 8.15 | 8,398 | direita",
+   "localizacao": "Tabela 1 (sigla 'PROGRE')",
+   "observacao": "O artigo não explica a sigla PROGRE; a correspondência com PP/Progressistas é inferência (2018: 8,20 igual ao de 'Progressistas' no artigo de 2023).",
+   "atencao": "Na tabela do artigo a linha aparece com a sigla \"PROGRE\". O artigo não explica a sigla. A correspondência com o PP (Progressistas) é uma inferência deste projeto, feita pelo valor de 2018."
+  },
+  "PSD": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 7.09,
+   "media_2022": 6.94,
+   "media_ponderada": 7.151,
+   "trecho": "Linha PSD da Tabela 1: 7.09 | 6.94 | 7,151 | direita",
+   "localizacao": "Tabela 1",
+   "observacao": "Limítrofe: com a média bruta de 2022 (6,94) a faixa seria centro-direita (aplicação das faixas do artigo feita por quem compilou, não rótulo da fonte).",
+   "atencao": "Fica perto do limite da faixa. Com a média bruta de 2022, sem o ajuste, a faixa seria a vizinha (centro-direita). A faixa usada é a da média ponderada, como a fonte publica."
+  },
+  "REPUBLICANOS": {
+   "categoria_na_fonte": "extrema direita",
+   "media_2018": 7.78,
+   "media_2022": 8.33,
+   "media_ponderada": 8.584,
+   "trecho": "Linha REP da Tabela 1: 7.78 | 8.33 | 8,584 | extrema direita",
+   "localizacao": "Tabela 1 (sigla 'REP')",
+   "observacao": "Limítrofe: com a média bruta de 2022 (8,33) a faixa seria direita (aplicação das faixas feita por quem compilou). Em 2018 (como PRB) estava em direita.",
+   "atencao": "Fica perto do limite da faixa. Com a média bruta de 2022, sem o ajuste, a faixa seria a vizinha (direita). A faixa usada é a da média ponderada, como a fonte publica."
+  },
+  "UNIÃO": {
+   "categoria_na_fonte": "extrema direita",
+   "media_2018": 8.34,
+   "media_2022": 8.49,
+   "media_ponderada": 8.749,
+   "trecho": "Linha UNIAO da Tabela 1: 8.34 | 8.49 | 8,749 | extrema direita",
+   "localizacao": "Tabela 1 (sigla 'UNIAO')",
+   "observacao": "O valor de 2018 não é de pesquisa: o artigo o calcula somando a ideologia média do Democratas e a do PSL e dividindo por dois (8,57 e 8,11 no artigo de 2023). O valor de 2022 é do partido já existente. Limítrofe: com a média bruta de 2022 (8,49) a faixa seria direita (aplicação das faixas feita por quem compilou).",
+   "atencao": "O valor de 2018 não vem de pesquisa: o artigo o calcula pela média entre os valores de dois partidos que deram origem a este. Fica perto do limite da faixa: com a média bruta de 2022, sem o ajuste, a faixa seria a vizinha (direita). A faixa usada é a da média ponderada, como a fonte publica."
+  },
+  "AGIR": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 7.86,
+   "media_2022": 7.55,
+   "media_ponderada": 7.78,
+   "trecho": "Linha AGIR da Tabela 1: 7.86 | 7.55 | 7,78 | direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'AGIR' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (7,55) e com a ponderada."
+  },
+  "NOVO": {
+   "categoria_na_fonte": "extrema direita",
+   "media_2018": 8.13,
+   "media_2022": 8.67,
+   "media_ponderada": 8.934,
+   "trecho": "Linha NOVO da Tabela 1: 8.13 | 8.67 | 8,934 | extrema direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'NOVO' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (8,67) e com a ponderada."
+  },
+  "PDT": {
+   "categoria_na_fonte": "centro-esquerda",
+   "media_2018": 3.93,
+   "media_2022": 3.86,
+   "media_ponderada": 3.977,
+   "trecho": "Linha PDT da Tabela 1: 3.93 | 3.86 | 3,977 | centro-esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PDT' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (3,86) e com a ponderada."
+  },
+  "REDE": {
+   "categoria_na_fonte": "centro-esquerda",
+   "media_2018": 4.77,
+   "media_2022": 3.69,
+   "media_ponderada": 3.802,
+   "trecho": "Linha REDE da Tabela 1: 4.77 | 3.69 | 3,802 | centro-esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'REDE' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (3,69) e com a ponderada."
+  }
+ },
+ "uso_responsavel": "Classificação do PARTIDO por especialistas, segundo o método da fonte. Não mede o voto nem a posição de cada vereador, não é regra de lei e pode mudar; fontes divergem."
+}

@@ -1,4 +1,6 @@
 dados/
+saida/
+cidade.config.json
 node_modules/
 __pycache__/
 *.log

@@ -1,0 +1,50 @@
+# Palavras e expressões reprovadas nos textos escritos por este projeto (não vale para ementas nem para texto copiado dos dados).
+# Uma por linha. Linhas vazias e linhas que começam com # são ignoradas. A busca ignora maiúsculas e só casa palavra inteira.
+fez
+fizeram
+atendeu
+atenderam
+realizou
+realizaram
+beneficiou
+beneficiaram
+cumpriu
+descumpriu
+conseguiu
+falhou
+prometeu
+melhor
+melhores
+pior
+piores
+ranking
+destaque
+destaques
+campeão
+campeã
+excelente
+ótimo
+ótima
+péssimo
+péssima
+ruim
+eficiente
+ineficiente
+competente
+incompetente
+honesto
+desonesto
+exemplar
+brilhante
+vergonhoso
+escandaloso
+absurdo
+corrupto
+corrupção
+omisso
+faltoso
+assíduo
+produtivo
+improdutivo
+mais atuante
+menos atuante
