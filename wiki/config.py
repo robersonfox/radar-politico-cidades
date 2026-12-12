@@ -168,6 +168,30 @@ def anos_texto(anos):
     return anos[0] if len(anos) == 1 else ", ".join(anos[:-1]) + " e " + anos[-1]
 
 
+AVISO_AMOSTRA = "Esta é uma amostra parcial: nem todas as proposições e reuniões do período foram coletadas."
+
+
+def carregar_cobertura(tratado):
+    caminho = os.path.join(tratado, "cobertura.json")
+    if not os.path.isfile(caminho):
+        return None
+    try:
+        with open(caminho, encoding="utf-8") as f:
+            cob = json.load(f)
+    except json.JSONDecodeError as e:
+        sys.exit(f"cobertura.json com JSON inválido ({e}): corrija {caminho} ou apague o arquivo")
+    anos = cob.get("anos_coletados") if isinstance(cob, dict) else None
+    if not isinstance(anos, list) or not anos or not all(isinstance(a, int) and not isinstance(a, bool) for a in anos) or not isinstance(cob.get("amostra"), bool):
+        sys.exit(f"cobertura.json inválido em {caminho}: esperado anos_coletados (lista de anos) e amostra (true ou false)")
+    return cob
+
+
+def anos_da_cobertura(cfg, cobertura):
+    if cobertura and cobertura["amostra"]:
+        return sorted(cobertura["anos_coletados"])
+    return cfg["anos"]
+
+
 def br_data(iso):
     a, m, d = iso.split("-")
     return f"{d}/{m}/{a}"

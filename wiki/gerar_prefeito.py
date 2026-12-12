@@ -61,7 +61,7 @@ def montar():
         tab.append([str(a), wl(subs[("projetos", a)][0], str(np_)) if ("projetos", a) in subs else "0",
                     wl(subs[("leis", a)][0], str(nl)) if ("leis", a) in subs else "0"])
     corpo = [f"Dados oficiais da {C.NOME_CAMARA} sobre o que o Poder Executivo (Prefeitura) encaminhou e as leis listadas com autoria do Poder Executivo, coletados em {C.data_coleta()}. "
-             f"Cobertura: {C.ANOS_TEXTO}. Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}. Veja também os {wl('vereadores', 'vereadores')}.",
+             f"Cobertura: {C.ANOS_TEXTO}.{C.AVISO_AMOSTRA} Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}. Veja também os {wl('vereadores', 'vereadores')}.",
              "== Números por ano", "Cada número leva à lista, com ementa, situação oficial e link da Câmara. \"Autoria Poder Executivo\" é como a Câmara cadastra o autor.",
              tabela(["Ano", "Projetos enviados à Câmara", "Leis de autoria do Poder Executivo"], tab, "1,3,3"),
              "== Vetos"]

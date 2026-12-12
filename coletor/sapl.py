@@ -175,6 +175,7 @@ class Coleta:
         base = cfg["camara"].get("url_base", "").rstrip("/")
         self.prefixo = "" if base == self.sapl else self.sapl
         self.avisos = []
+        self.atingiu = set()
 
     def url(self, caminho):
         return self.prefixo + caminho
@@ -187,6 +188,11 @@ class Coleta:
         saida = {"vereadores": self.r_vereadores, "proposicoes": self.r_proposicoes, "sessoes": self.r_sessoes,
                  "presencas": self.r_presencas, "pautas": self.r_pautas, "comissoes": self.r_comissoes, "votos": self.r_votos}
         return saida
+
+    def cobertura(self):
+        amostra = not set(self.cfg["anos"]) <= set(self.anos) or bool(self.atingiu)
+        return {"anos_coletados": sorted(self.anos), "amostra": amostra,
+                "limites": {"materias": self.limite, "sessoes": self.limite_sessoes, "normas": self.limite_normas}}
 
     def vereadores(self):
         c = self.c
@@ -237,6 +243,8 @@ class Coleta:
             if falta <= 0:
                 break
             materias += self.c.listar("materia/materialegislativa", {"ano": ano}, limite=falta)
+        if len(materias) >= self.limite:
+            self.atingiu.add("materias")
         self.materias = {m["id"]: m for m in materias}
         ultima = {}
         for t in sorted(self.c.em_lote("materia/tramitacao", "materia", self.materias), key=lambda t: (t["data_tramitacao"], t["id"])):
@@ -250,6 +258,8 @@ class Coleta:
             if falta <= 0:
                 break
             normas += self.c.listar("norma/normajuridica", {"ano": ano}, limite=falta)
+        if len(normas) >= self.limite_normas:
+            self.atingiu.add("normas")
         faltantes = [n["materia"] for n in normas if n.get("materia") and n["materia"] not in self.materias]
         for m in self.c.em_lote("materia/materialegislativa", "id", faltantes):
             self.materias.setdefault(m["id"], m)
@@ -287,11 +297,17 @@ class Coleta:
         plenarias = []
         for ano in self.anos:
             plenarias += c.listar("sessao/sessaoplenaria", {"data_inicio__year": ano})
-        plenarias = sorted((s for s in plenarias if s["data_inicio"] <= self.coleta), key=lambda s: (s["data_inicio"], s["id"]))[-self.limite_sessoes:]
+        plenarias = sorted((s for s in plenarias if s["data_inicio"] <= self.coleta), key=lambda s: (s["data_inicio"], s["id"]))
+        if len(plenarias) > self.limite_sessoes:
+            self.atingiu.add("sessoes")
+        plenarias = plenarias[-self.limite_sessoes:]
         reunioes = []
         for ano in self.anos:
             reunioes += c.listar("comissoes/reuniao", {"data__year": ano})
-        reunioes = sorted((r for r in reunioes if r["data"] <= self.coleta), key=lambda r: (r["data"], r["id"]))[-self.limite_sessoes:]
+        reunioes = sorted((r for r in reunioes if r["data"] <= self.coleta), key=lambda r: (r["data"], r["id"]))
+        if len(reunioes) > self.limite_sessoes:
+            self.atingiu.add("sessoes")
+        reunioes = reunioes[-self.limite_sessoes:]
         comissoes = {x["id"]: x for x in c.listar("comissoes/comissao")}
         self.r_sessoes = [{"id": s["id"], "url": self.url(f"/sessao/{s['id']}"), "titulo": s["__str__"], "data": s["data_inicio"],
                            "hora": hora_curta(s["hora_inicio"]), "tipo": tipos.get(s["tipo"], ""), "categoria": "plenaria", "comissao": None,
@@ -427,10 +443,12 @@ def principal(argv=None):
         saida = col.tratar()
     except ColetaErro as e:
         sys.exit(f"coleta interrompida: {e}")
-    gravar(os.path.join(raiz, "dados", "tratado"), saida)
+    gravar(os.path.join(raiz, "dados", "tratado"), {**saida, "cobertura": col.cobertura()})
     print(f"requisições: {cli.requisicoes} (cache: {cli.do_cache})")
     for k, v in saida.items():
         print(f"{k}: {len(v)}")
+    if col.cobertura()["amostra"]:
+        print("aviso: coleta parcial (amostra); registrada em cobertura.json")
     for av in col.avisos:
         print("aviso:", av)
 

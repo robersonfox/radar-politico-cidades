@@ -125,6 +125,10 @@ Só existe se a câmara publica o voto com o nome do vereador. Nunca deduza voto
 | `parlamentar` | texto | Nome como a câmara publica (usado se o vereador não for encontrado) |
 | `voto` | texto | Registro da câmara. Ex.: `"Favorável"`, `"Contra"`, `"Abstenção"` |
 
+## `cobertura.json` (opcional)
+
+Gravado pelo coletor SAPL. Diz se os dados são uma amostra: `{"anos_coletados": [2026], "amostra": true, "limites": {"materias": 200, "sessoes": 15, "normas": 30}}`. Com `amostra` verdadeiro, as páginas e os artigos usam `anos_coletados` nos textos de cobertura e avisam que a coleta é parcial. Sem o arquivo, os dados são tratados como completos e os anos vêm do config.
+
 ## O que pode ficar específico demais para um modelo único
 
 - `grupo` e `origem` dependem de o coletor mapear o tipo oficial da câmara; câmaras com tipos diferentes (por exemplo, sem "moção") apenas deixam o grupo sem linhas.

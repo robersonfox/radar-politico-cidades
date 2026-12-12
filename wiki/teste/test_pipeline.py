@@ -116,6 +116,36 @@ class PipelineExemploTest(unittest.TestCase):
             shutil.rmtree(saida, ignore_errors=True)
 
 
+class CoberturaTest(unittest.TestCase):
+    def gera(self, cobertura):
+        origem = os.path.join(RAIZ, "exemplo", "dados", "tratado")
+        base = tempfile.mkdtemp(prefix="cobertura-")
+        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        tratado = os.path.join(base, "tratado")
+        shutil.copytree(origem, tratado)
+        if cobertura is not None:
+            with open(os.path.join(tratado, "cobertura.json"), "w", encoding="utf-8") as f:
+                json.dump(cobertura, f)
+        saida = os.path.join(base, "saida")
+        r = roda(saida, extra_env={"CIDADE_CONFIG": os.path.join(RAIZ, "exemplo", "cidade.config.json"), "DADOS_TRATADO": tratado})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return "\n".join(t for _, t in todos_os_textos(saida))
+
+    def test_sem_cobertura_nao_ha_aviso_de_amostra(self):
+        self.assertNotIn(config.AVISO_AMOSTRA, self.gera(None))
+
+    def test_cobertura_completa_nao_ha_aviso_de_amostra(self):
+        textos = self.gera({"anos_coletados": [2025], "amostra": False, "limites": {}})
+        self.assertNotIn(config.AVISO_AMOSTRA, textos)
+
+    def test_amostra_usa_anos_coletados_e_avisa(self):
+        textos = self.gera({"anos_coletados": [2025], "amostra": True, "limites": {"materias": 5, "sessoes": 5, "normas": 5}})
+        self.assertIn(config.AVISO_AMOSTRA, textos)
+        self.assertIn("Cobertura: proposições, reuniões e comissões de 2025.", textos)
+        self.assertIn("2025 na amostra:", textos)
+        self.assertNotIn("2025 coletadas:", textos)
+
+
 class NomesVemDoConfigTest(unittest.TestCase):
     def test_nenhum_nome_fixo_no_codigo(self):
         """Com outro config, nenhum texto gerado pode conservar o nome da cidade do exemplo: tudo vem do config."""

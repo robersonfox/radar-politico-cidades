@@ -182,7 +182,7 @@ def montar():
     # --- raiz
     n_vot = len({x["votacao_id"] for x in votos})
     n_reun = sum(len(v) for v in reun.values())
-    corpo = [f"Dados oficiais da {C.NOME_CAMARA} sobre comissões e sessões, coletados em {C.data_coleta()}; cobertura {C.ANOS_TEXTO}. Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}.",
+    corpo = [f"Dados oficiais da {C.NOME_CAMARA} sobre comissões e sessões, coletados em {C.data_coleta()}; cobertura {C.ANOS_TEXTO}.{C.AVISO_AMOSTRA} Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}.",
              "== Comissões (ordem alfabética)"]
     for nome in sorted(canon, key=C.ascii_slug):
         corpo.append(f"* {wl(dc[nome], nome)} - {esc(tipo_c[nome])}; reuniões listadas: {len(reun[nome])}")

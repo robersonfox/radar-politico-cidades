@@ -12,7 +12,7 @@ Este projeto não avalia vereador, não interpreta voto e não afirma intenção
 
 Os dados vêm somente do site da {{nome_camara}}, que é a fonte oficial. Não usamos outros sites. Também não lemos PDFs nem anexos.
 
-A coleta foi feita em {{data_coleta}} e cobre {{anos}}, na legislatura {{legislatura}}. Os dados são atualizados manualmente, sem data nem periodicidade prometida. Por isso, o que foi publicado depois da coleta não aparece aqui.
+A coleta foi feita em {{data_coleta}} e cobre {{anos}}, na legislatura {{legislatura}}. Os dados são atualizados manualmente, sem data nem periodicidade prometida. Por isso, o que foi publicado depois da coleta não aparece aqui.{{aviso_amostra}}
 
 ## O que já existe na wiki
 

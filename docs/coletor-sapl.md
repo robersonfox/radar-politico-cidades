@@ -23,6 +23,8 @@ Uma requisição por vez, pausa mínima de 2 s, User-Agent identificado e cache 
 
 Para uma coleta completa, use limites altos e aumente `--max-requisicoes`.
 
+O coletor grava também `dados/tratado/cobertura.json` com `anos_coletados`, `limites` e `amostra`. `amostra` é `true` quando `--anos` é só parte dos anos do config ou quando algum limite foi atingido (resultados cortados). Nesse caso a wiki e os artigos dizem que se trata de uma amostra parcial.
+
 ## Mapeamento
 
 - **vereadores**: mandatos da legislatura que contém `data_coleta`; partido da filiação vigente. Só nome parlamentar, partido e link (nenhum dado de contato ou pessoal).

@@ -152,6 +152,29 @@ class ColetaTeste(unittest.TestCase):
         self.assertEqual(s["vereadores"][0]["url"], "https://sapl.exemplo.invalid/parlamentar/10")
 
 
+class CoberturaTeste(unittest.TestCase):
+    def cobertura(self, cfg, anos, **limites):
+        col = sapl.Coleta(Falso(), cfg, anos, **limites)
+        col.tratar()
+        return col.cobertura()
+
+    def test_completa_quando_todos_os_anos_e_nenhum_limite_atingido(self):
+        c = self.cobertura(CFG, [2026], limite=1000, limite_sessoes=1000, limite_normas=1000)
+        self.assertFalse(c["amostra"])
+        self.assertEqual(c["anos_coletados"], [2026])
+        self.assertEqual(c["limites"], {"materias": 1000, "sessoes": 1000, "normas": 1000})
+
+    def test_amostra_quando_anos_sao_subconjunto_do_config(self):
+        cfg = dict(CFG, anos=[2025, 2026])
+        c = self.cobertura(cfg, [2026], limite=1000, limite_sessoes=1000, limite_normas=1000)
+        self.assertTrue(c["amostra"])
+        self.assertEqual(c["anos_coletados"], [2026])
+
+    def test_amostra_quando_limite_corta_resultados(self):
+        self.assertTrue(self.cobertura(CFG, [2026], limite=1, limite_sessoes=1000, limite_normas=1000)["amostra"])
+        self.assertTrue(self.cobertura(CFG, [2026], limite=1000, limite_sessoes=1000, limite_normas=1)["amostra"])
+
+
 class ClienteTeste(unittest.TestCase):
     def novo(self, pasta, respostas, max_requisicoes=150):
         self.urls = []

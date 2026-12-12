@@ -16,6 +16,8 @@ import config  # noqa: E402
 
 CFG = config.carregar_ou_sair()
 TRATADO = config.caminho_tratado()
+COBERTURA = config.carregar_cobertura(TRATADO)
+ANOS_COBERTOS = config.anos_texto(config.anos_da_cobertura(CFG, COBERTURA))
 SAIDA = os.path.join(config.caminho_saida(), "artigos")
 MODELOS = os.path.join(AQUI, "modelos")
 D = config.d_artigos(CFG)
@@ -71,7 +73,7 @@ def modelo(nome, campos):
 def campos_comuns():
     return {"aviso": CFG["textos"]["aviso_independente"], "nome_projeto": NOME_PROJETO, "nome_camara": CFG["camara"]["nome"],
             "nome_cidade": CFG["cidade"]["nome"], "url_camara": CFG["camara"]["url_base"], "handle": HANDLE,
-            "data_coleta": config.br_data(CFG["data_coleta"]), "anos": config.anos_texto(CFG["anos"]), "legislatura": CFG["camara"]["legislatura"],
+            "data_coleta": config.br_data(CFG["data_coleta"]), "anos": ANOS_COBERTOS, "aviso_amostra": (" " + config.AVISO_AMOSTRA) if COBERTURA and COBERTURA["amostra"] else "", "legislatura": CFG["camara"]["legislatura"],
             "link_glossario": link_artigo("glossario"), "link_classificacao": link_artigo("classificacao")}
 
 
@@ -88,14 +90,14 @@ def lista_wiki():
     n_paginas = contar_paginas_wiki()
     if n_paginas is not None:
         L.append(f"A wiki tem {milhar(n_paginas)} páginas, a partir de três páginas principais: Vereadores, Comissões e sessões e {TITULO_EXECUTIVO}. "
-                 f"Os dados cobrem {config.anos_texto(anos)}.")
+                 f"Os dados cobrem {ANOS_COBERTOS}.")
     L.append(f"- **Vereadores:** {len(vers)} na legislatura, em ordem alfabética. Cada um tem páginas com as proposições em que consta na autoria, "
              f"a presença registrada nas reuniões, as comissões de que faz parte e, quando a Câmara publica, os votos nominais.")
     por_rotulo = {}
     for p in props:
         por_rotulo[p["subtipo_rotulo"]] = por_rotulo.get(p["subtipo_rotulo"], 0) + 1
     detalhe = "; ".join(f"{r}: {milhar(n)}" for r, n in sorted(por_rotulo.items(), key=lambda x: config.slugify(x[0])))
-    L.append(f"- **Proposições de {config.anos_texto(anos)}:** {milhar(len(props))} registros. Por tipo, como a Câmara classifica: {detalhe}.")
+    L.append(f"- **Proposições de {ANOS_COBERTOS}:** {milhar(len(props))} registros. Por tipo, como a Câmara classifica: {detalhe}.")
     plen = [s for s in sessoes if s["categoria"] == "plenaria"]
     reun = [s for s in sessoes if s["categoria"] == "comissao"]
     L.append(f"- **Sessões:** {milhar(len(sessoes))} reuniões no total, das quais {milhar(len(plen))} sessões plenárias e {milhar(len(reun))} reuniões de comissão. "

@@ -125,7 +125,7 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos):
 
     # pagina principal
     corpo = [f"Partido: *{esc(v['partido'])}*. Legislatura {esc(C.LEGISLATURA)}. {url_macro(url_camara(v['url']), 'Perfil oficial deste vereador na Câmara')}.",
-             f"Dados oficiais da {C.NOME_CAMARA}, coletados em {C.data_coleta()}; cobertura: proposições, reuniões e comissões de {C.ANOS_TEXTO}.",
+             f"Dados oficiais da {C.NOME_CAMARA}, coletados em {C.data_coleta()}; cobertura: proposições, reuniões e comissões de {C.ANOS_TEXTO}.{C.AVISO_AMOSTRA}",
              "== O que esta página mostra e o que não mostra",
              "Mostra: as proposições em que o vereador consta na autoria, por tipo e ano; a presença registrada pela Câmara nas reuniões; as comissões de que a Câmara o lista como membro; "
              "e os votos nominais, se a Câmara os publica na página da reunião.",
@@ -158,7 +158,7 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos):
 def montar_raiz(w, vers, props, n_outro):
     n_ver = sum(1 for p in props if "vereador" in C.categorias(p))
     corpo = [f"Dados oficiais da {C.NOME_CAMARA} sobre os {len(vers)} vereadores da legislatura {esc(C.LEGISLATURA)}, coletados em {C.data_coleta()}. "
-             f"Cobertura: proposições, reuniões e comissões de {C.ANOS_TEXTO}. Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}.",
+             f"Cobertura: proposições, reuniões e comissões de {C.ANOS_TEXTO}.{C.AVISO_AMOSTRA} Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}.",
              "== Vereadores (ordem alfabética)"]
     corpo += [f"* {wl(d_vereador(v), v['nome_parlamentar'])} - {esc(v['partido'])}" for v in vers]
     corpo += ["== O que a página de cada vereador mostra",
@@ -168,7 +168,7 @@ def montar_raiz(w, vers, props, n_outro):
               "Não há nota nem comparação entre vereadores. A quantidade de proposições ou de presenças não mede atuação. Este projeto não deduz voto. "
               "O nome usado é o nome parlamentar da Câmara.",
               "== Cobertura dos dados",
-              f"Proposições de {C.ANOS_TEXTO} coletadas: {milhar(len(props))}, das quais {milhar(n_ver)} com ao menos um vereador na autoria. "
+              f"Proposições de {C.ANOS_TEXTO} {C.COLETADAS}: {milhar(len(props))}, das quais {milhar(n_ver)} com ao menos um vereador na autoria. "
               f"Registros com autoria que não é vereador, Poder Executivo, Mesa Diretora nem comissão (por exemplo atos administrativos): {milhar(n_outro)}; não aparecem nas páginas dos vereadores.",
               "== Fonte",
               f"{url_macro(C.URL_VEREADORES, 'Vereadores da legislatura no site da Câmara')}.",
