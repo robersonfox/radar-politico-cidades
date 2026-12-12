@@ -1,9 +1,9 @@
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { decode, npubEncode } from 'nostr-tools/nip19';
 
-export function exigirTerminal(entrada = process.stdin, saida = process.stdout) {
+export function exigirTerminal(entrada = process.stdin, saida = process.stdout, assunto = 'A chave privada') {
   if (!entrada.isTTY || !saida.isTTY) {
-    throw new Error('A chave privada só é pedida em um terminal interativo (TTY). Rode o comando direto no seu terminal, sem pipe, sem redirecionamento e sem automação.');
+    throw new Error(`${assunto} só é pedida em um terminal interativo (TTY). Rode o comando direto no seu terminal, sem pipe, sem redirecionamento e sem automação.`);
   }
 }
 
@@ -44,7 +44,7 @@ export function criarAssinante(chave, pubkeyEsperada) {
   };
 }
 
-function lerOculto(pergunta, entrada, saida) {
+export function lerOculto(pergunta, entrada, saida) {
   return new Promise((resolver, rejeitar) => {
     const partes = [];
     saida.write(pergunta);

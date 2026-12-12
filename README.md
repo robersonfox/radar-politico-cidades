@@ -11,7 +11,7 @@ Quem quiser criar a wiki da própria cidade precisa apenas de:
 3. o endereço do site da câmara municipal.
 
 ## Como funciona
-O agente identifica a plataforma do site, coleta os dados publicados, confere os totais, gera as páginas da wiki e os artigos, valida tudo e deixa pronto o comando de publicação. A chave privada é digitada pela própria pessoa, no terminal dela, na hora de publicar. Ela nunca é entregue ao agente.
+O agente identifica a plataforma do site, coleta os dados publicados, confere os totais, gera as páginas da wiki e os artigos, valida tudo e deixa pronto o comando de publicação. A chave privada é digitada pela própria pessoa, no terminal dela, na hora de publicar. Ela nunca é entregue ao agente. Opcionalmente a assinatura pode ser remota (NIP-46, `--assinador bunker` ou `nostrconnect`), para quem já tem um assinador remoto: veja `docs/publicacao.md`.
 
 ## Experimente com a cidade de exemplo
 

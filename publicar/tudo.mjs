@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // node publicar/tudo.mjs [--publicar] [--a-partir-de perfil|artigos|wiki|cache|conferir] [--retomar] [--pausa 400] [--relay wss://...] [--config caminho]
+//   [--assinador local|bunker|nostrconnect] [--relay-signer wss://...] [--tempo-assinatura 120]
 // Sequência: perfil, artigos, wiki, invalidação de cache, conferência. A chave é pedida uma única vez.
 // Sem --publicar valida tudo e imprime o plano, sem pedir chave e sem abrir conexão.
 import { carregarArtigos, carregarWiki } from './lib/conteudo.mjs';
 import { sequenciaDeTempos } from './lib/eventos.mjs';
-import { pedirAssinante } from './lib/chave.mjs';
+import { escolherAssinante, nomeDoAssinador } from './lib/assinador.mjs';
 import { montarPerfil } from './lib/eventos.mjs';
 import { invalidarCache } from './lib/nip98.mjs';
 import { fechar } from './lib/relays.mjs';
@@ -33,13 +34,14 @@ async function principal() {
     `Artigos (kind 30023): ${quantidades.artigos}`,
     `Páginas da wiki (kind 30818): ${quantidades.wiki}`,
     `Relays de escrita: ${ctx.relays.join(', ')}`,
+    `Assinador: ${nomeDoAssinador(args)}`,
     `Invalidação de cache: ${cfg.baseUrl}/api/cache/invalidate (${roda('cache') ? 'sim' : 'não'})`,
     `Conferência final: ${roda('conferir') ? 'sim' : 'não'}`,
   ];
   console.log(resumo.join('\n'));
   if (!args.tem('publicar')) return console.log('\nValidação concluída. Nada foi assinado nem enviado (use --publicar para publicar).');
 
-  const assinante = await pedirAssinante(cfg.perfil.pubkey);
+  const assinante = await escolherAssinante(args, cfg.perfil.pubkey, { total: quantidades.perfil + quantidades.artigos + quantidades.wiki + (roda('cache') ? 1 : 0) });
   let etapaAtual = 'perfil';
   try {
     const remoto = quantidades.perfil > 0 ? await buscarPerfilRemoto(cfg, ctx.relaysLeitura) : undefined;
@@ -83,7 +85,7 @@ async function principal() {
       if (status !== 200) return falha(`o servidor respondeu ${status}`);
     }
   } finally {
-    assinante.descartar();
+    await assinante.descartar();
   }
   if (process.exitCode) return;
   if (roda('conferir')) {

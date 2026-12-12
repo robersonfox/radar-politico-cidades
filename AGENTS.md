@@ -16,11 +16,11 @@ Este roteiro serve para qualquer agente de IA que ajude uma pessoa a criar a wik
 5. **Geração.** Rode `bash wiki/roda.sh`. Confira os totais (vereadores, sessões, documentos) contra o site da câmara e confira o resultado do verificador.
 6. **Revisão.** Leia uma amostra das páginas geradas. Neutralidade: sem nota, ranking nem adjetivos; ordem alfabética ou cronológica.
 7. **Plano.** Rode `node publicar/tudo.mjs --config <caminho do config>` **sem** `--publicar` e mostre o plano (quantidades, perfil, relays).
-8. **PARE.** Peça que a pessoa rode o comando de publicação (`node publicar/tudo.mjs --publicar ...`) no próprio terminal e digite a chave (nsec) ali.
+8. **PARE.** Peça que a pessoa rode o comando de publicação (`node publicar/tudo.mjs --publicar ...`) no próprio terminal e digite a chave (nsec) ali. Quem já tem um assinador remoto pode usar `--assinador bunker` ou `--assinador nostrconnect` (veja [`docs/publicacao.md`](docs/publicacao.md)); o passo final continua sendo a pessoa rodar o comando no próprio terminal.
 
 ## Regras do agente
 
-- Nunca peça, leia, receba, mostre ou guarde a nsec. Se a pessoa colar uma chave na conversa, não use e oriente a gerar outra.
+- Nunca peça, leia, receba, mostre ou guarde a nsec nem a URI `bunker://` (ela contém um segredo de conexão). Se a pessoa colar uma chave ou URI na conversa, não use e oriente a gerar outra.
 - Nunca assine nem envie eventos.
 - Coleta educada: uma requisição por vez, pausa de 2 segundos, User-Agent identificado e cache das respostas.
 - Só dados públicos. Dos vereadores, apenas nome parlamentar, partido e cargo: nada de CPF, telefone, e-mail ou endereço.

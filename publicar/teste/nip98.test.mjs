@@ -7,10 +7,10 @@ import { chaveDeTeste } from './ajuda.mjs';
 
 const decodificar = (cabecalho) => JSON.parse(Buffer.from(cabecalho.slice('Nostr '.length), 'base64').toString('utf8'));
 
-test('NIP-98: assinatura válida e tags u, method e payload', () => {
+test('NIP-98: assinatura válida e tags u, method e payload', async () => {
   const { assinar, pubkey } = chaveDeTeste();
   const corpo = Buffer.from('{}');
-  const cabecalho = cabecalhoNip98({ assinar, url: 'https://thehakon.exemplo.invalid/api/cache/invalidate', metodo: 'POST', corpo, agora: 1700000000 });
+  const cabecalho = await cabecalhoNip98({ assinar, url: 'https://thehakon.exemplo.invalid/api/cache/invalidate', metodo: 'POST', corpo, agora: 1700000000 });
   assert.ok(cabecalho.startsWith('Nostr '));
   const e = decodificar(cabecalho);
   assert.equal(e.kind, 27235);
