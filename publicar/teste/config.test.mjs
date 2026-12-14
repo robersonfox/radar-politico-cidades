@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { carregarConfig, validarConfig } from '../lib/config.mjs';
 import { chaveDeTeste, configBruta } from './ajuda.mjs';
+import { RELAYS_PADRAO } from '../lib/relays-padrao.mjs';
 
 const { pubkey } = chaveDeTeste();
 
@@ -11,6 +12,14 @@ test('config válida usa os padrões do The Hakon', () => {
   const cfg = validarConfig(bruta);
   assert.equal(cfg.baseUrl, 'https://thehakon.com');
   assert.deepEqual(cfg.relaysLeitura, cfg.relays);
+});
+
+test('sem relays no config usa a lista padrão', () => {
+  const bruta = configBruta(pubkey);
+  delete bruta.relays;
+  const cfg = validarConfig(bruta);
+  assert.deepEqual(cfg.relays, RELAYS_PADRAO);
+  assert.deepEqual(cfg.relaysLeitura, RELAYS_PADRAO);
 });
 
 test('base_url perde a barra final', () => {
