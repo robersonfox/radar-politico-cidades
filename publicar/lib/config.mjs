@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RELAYS_PADRAO } from './relays-padrao.mjs';
 
 const RAIZ_PADRAO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -31,8 +32,8 @@ export function validarConfig(bruto) {
   if (!urlHttps(perfil.imagem)) erros.push('perfil.imagem obrigatório (URL https)');
   if (!urlHttps(perfil.banner)) erros.push('perfil.banner obrigatório (URL https)');
   if (perfil.website !== undefined && perfil.website !== '' && !urlHttps(perfil.website)) erros.push('perfil.website deve ser uma URL https');
-  const relays = bruto?.relays;
-  if (!Array.isArray(relays) || relays.length === 0 || !relays.every(urlRelay)) erros.push('relays obrigatório (lista de URLs wss://)');
+  const relays = bruto?.relays ?? RELAYS_PADRAO;
+  if (!Array.isArray(relays) || relays.length === 0 || !relays.every(urlRelay)) erros.push('relays deve ser uma lista de URLs wss://');
   const hakon = bruto?.thehakon ?? {};
   if (hakon.base_url !== undefined && !urlHttps(hakon.base_url)) erros.push('thehakon.base_url deve ser uma URL https');
   if (hakon.relays_leitura !== undefined && !(Array.isArray(hakon.relays_leitura) && hakon.relays_leitura.length > 0 && hakon.relays_leitura.every(urlRelay))) {

@@ -29,7 +29,7 @@ A chave privada (nsec) nunca entra neste arquivo: só a chave pública (`pubkey`
 | `perfil.nome_exibicao` | sim | Nome do perfil. Também é o nome do projeto nos artigos |
 | `perfil.sobre` | sim | Descrição curta do perfil |
 | `perfil.imagem`, `perfil.banner`, `perfil.website` | não | Endereços das imagens e do site do perfil |
-| `relays` | sim | Lista de relays (`wss://...`) usados na publicação |
+| `relays` | não | Lista de relays (`wss://...`) usados na publicação. Se faltar, vale a lista padrão de `publicar/lib/relays-padrao.mjs` (relays públicos que aceitam escrita de qualquer autor). Não precisa pedir relays à pessoa |
 | `thehakon.base_url` | sim | Endereço do The Hakon, normalmente `https://thehakon.com` |
 | `textos.aviso_independente` | não | Frase de abertura de cada artigo e base do rodapé da wiki. Se faltar, vale um aviso padrão de projeto independente e não oficial |
 | `textos.titulo_executivo` | não | Título da raiz do Executivo. Padrão: `Prefeito` |
