@@ -48,7 +48,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 ## Princípios
 
 - Só dado público oficial, sempre com o link da fonte.
-- Neutralidade total: sem nota, ranking, comparação ou adjetivo. Ordem alfabética ou cronológica.
+- Neutralidade total: sem nota, ranking ou adjetivo. A única comparação é o gráfico de proposições por vereador, em ordem alfabética e sem destaque. Ordem alfabética ou cronológica.
 - Linguagem neutra: "consta na autoria", nunca "fez", "atendeu" ou "realizou".
 - Coleta educada: uma requisição por vez, com pausa entre elas.
 - Só nome parlamentar, partido e cargo; nenhum dado pessoal.
