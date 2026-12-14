@@ -4,6 +4,7 @@ Variáveis de ambiente (opcionais):
   CIDADE_CONFIG   caminho do config (padrão: cidade.config.json na raiz do repositório)
   DADOS_TRATADO   pasta com os dados tratados (padrão: dados/tratado)
   SAIDA_DIR       pasta de saída (padrão: saida)
+  SKILLS_DIR      pasta das skills (padrão: skills)
 """
 import json
 import os
@@ -58,6 +59,10 @@ def caminho_tratado():
 
 def caminho_saida():
     return _caminho("SAIDA_DIR", os.path.join(RAIZ, "saida"))
+
+
+def caminho_skills():
+    return _caminho("SKILLS_DIR", os.path.join(RAIZ, "skills"))
 
 
 def _texto(cfg, caminho, erros, obrigatorio=True):
