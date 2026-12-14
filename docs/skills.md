@@ -43,16 +43,30 @@ por: dia
 inicio: 2025-01-01
 fim: 2026-03-01
 unidade: proposições
-2025-02-17: 1
-2025-04-22: 2
+2025-02-17: 1 | 1 indicação
+2025-04-22: 2 | 1 indicação, 1 projeto
 ----
 ```
 
-Chaves: `titulo`, `por` (`dia` ou `mes`), `inicio` e `fim` (`AAAA-MM-DD`), `unidade`. Depois, uma linha por período com valor maior que zero: `AAAA-MM-DD: N` (`por: dia`) ou `AAAA-MM: N` (`por: mes`), com N inteiro; o renderizador completa os zeros entre `inicio` e `fim`. Máximo de 400 linhas de dados e 8000 caracteres por bloco. Se o formato for inválido, o renderizador mostra o bloco como código, então o conteúdo deve ser legível mesmo assim. Sempre acrescente abaixo do gráfico uma tabela de texto equivalente.
+Chaves: `tipo` (`linha`, o padrão, ou `barras`), `titulo` (até 80 caracteres), `unidade` (até 30), e, só na linha, `por` (`dia` ou `mes`), `inicio` e `fim` (`AAAA-MM-DD`). Depois, as linhas de dados, com N inteiro e um detalhe opcional depois de `|` (texto puro, uma linha, até 160 caracteres), mostrado ao passar o mouse. Máximo de 400 linhas de dados e 16000 caracteres por bloco. Se o formato for inválido, o renderizador mostra o bloco como código, então o conteúdo deve ser legível mesmo assim.
+
+- **Linha**: uma linha por período com valor maior que zero, `AAAA-MM-DD: N | detalhe` (`por: dia`) ou `AAAA-MM: N | detalhe` (`por: mes`); o renderizador completa os zeros entre `inicio` e `fim`.
+- **Barras**: sem `por`, `inicio` e `fim`; uma linha por barra, `Rótulo: N | detalhe`, com N inteiro maior ou igual a zero. O rótulo tem até 40 caracteres e não tem `:`; a ordem escrita é preservada; no máximo 40 barras.
+
+```
+[source,chart]
+----
+tipo: barras
+titulo: Proposições por vereador
+unidade: proposições
+Vereador Um: 3 | 2 indicações, 1 projeto
+Vereador Dois: 0
+----
+```
 
 ## Skills disponíveis
 
-- [`atividade`](../skills/atividade/SKILL.md): proposições ao longo do tempo (gráfico e tabela por mês) em cada vereador e na lista de vereadores.
+- [`atividade`](../skills/atividade/SKILL.md): proposições ao longo do tempo: gráfico de linha em cada vereador e gráfico de barras na lista de vereadores, com a quebra por tipo ao passar o mouse.
 
 ## Testes
 
