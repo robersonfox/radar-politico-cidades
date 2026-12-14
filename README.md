@@ -11,7 +11,24 @@ Quem quiser criar a wiki da própria cidade precisa apenas de:
 3. o endereço do site da câmara municipal.
 
 ## Como funciona
+
 O agente identifica a plataforma do site, coleta os dados publicados, confere os totais, gera as páginas da wiki e os artigos, valida tudo e deixa pronto o comando de publicação. A chave privada é digitada pela própria pessoa, no terminal dela, na hora de publicar. Ela nunca é entregue ao agente. Opcionalmente a assinatura pode ser remota (NIP-46, `--assinador bunker` ou `nostrconnect`), para quem já tem um assinador remoto: veja `docs/publicacao.md`.
+
+## Passo a passo para a sua cidade
+
+Antes de começar: conta no The Hakon com a chave (nsec) guardada em lugar seguro, Python 3.10 ou superior e Node.js 20 ou superior. Abra um agente de IA dentro deste repositório clonado e peça que siga o [`AGENTS.md`](AGENTS.md). Os passos são estes:
+
+1. **Cidade.** Diga ao agente o nome da cidade e a UF, ou o endereço do site da câmara.
+2. **Descobrir.** O agente roda `python3 descobrir/descobrir.py "Cidade UF"`, que acha o código IBGE e o site da câmara e identifica a plataforma. Você confirma que o site é o oficial.
+3. **Configuração.** O agente cria o `cidade.config.json` numa pasta fora deste repositório, com o nome da cidade, o endereço do perfil, a chave pública (nunca a privada) e os anos. Dados reais da cidade nunca entram neste repositório.
+4. **Coleta.** O agente usa o conector da plataforma ([SAPL](docs/coletor-sapl.md) ou [Sistema Legislativo](docs/coletor-sistema-legislativo.md)). Se for outra plataforma, falta conector: ele avisa e propõe criar um que siga [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md). A coleta completa leva horas por causa da pausa entre as requisições; para testar, use a amostra (`--anos`, `--limite`), e as páginas avisam que são parciais.
+5. **Geração.** `bash wiki/roda.sh` gera as páginas da wiki e os artigos e roda o verificador. O agente confere os totais contra o site da câmara.
+6. **Revisão.** Leia uma amostra das páginas: sem nota, ranking nem adjetivos. Confira sempre com a fonte oficial.
+7. **Plano.** `node publicar/tudo.mjs --config <caminho do config>` sem `--publicar` mostra quantas páginas e artigos vão subir e para quais relays. Nada é assinado nem enviado.
+8. **Publicação, feita por você.** O agente para aqui. No seu terminal, rode o mesmo comando com `--publicar` e digite a chave no prompt oculto, ou assine por NIP-46 (`--assinador bunker` ou `nostrconnect`). Depois digite `publicar` para confirmar. Veja [`docs/publicacao.md`](docs/publicacao.md).
+9. **Depois.** O comando limpa o cache do perfil e confere os relays. A página aparece em `thehakon.com/@<endereço do perfil>`.
+
+O `--publicar` e os assinadores NIP-46 ainda não foram testados de ponta a ponta com um relay e um assinador reais.
 
 ## Experimente com a cidade de exemplo
 
@@ -40,6 +57,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 
 - [`AGENTS.md`](AGENTS.md): roteiro para o agente de IA que monta a wiki de uma cidade.
 - [`docs/descobrir.md`](docs/descobrir.md): descobrir o site e a plataforma da câmara.
+- [`docs/coletor-sapl.md`](docs/coletor-sapl.md) e [`docs/coletor-sistema-legislativo.md`](docs/coletor-sistema-legislativo.md): conectores de coleta (SAPL e Sistema Legislativo; o segundo foi validado em uma câmara).
 - [`docs/cidade-config.md`](docs/cidade-config.md): campos da configuração.
 - [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md): formato dos dados que os geradores leem.
 - [`docs/estrutura-da-wiki.md`](docs/estrutura-da-wiki.md): páginas e hierarquia da wiki.
