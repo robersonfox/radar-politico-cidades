@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL, Processo Legislativo Eletrônico da Ágape, Exportação JSON, Rails com votações em CSV, HTML paginado ou Soluções Públicas) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL, Processo Legislativo Eletrônico da Ágape, Exportação JSON, Rails com votações em CSV, HTML paginado, Soluções Públicas ou SUAP) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl", "Ágape SPL": "agape_spl", "Exportação JSON": "exportacao_json", "Rails com votações em CSV": "rails_votacoes", "HTML paginado": "html_paginado", "Soluções Públicas": "solucoes_publicas"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl", "Ágape SPL": "agape_spl", "Exportação JSON": "exportacao_json", "Rails com votações em CSV": "rails_votacoes", "HTML paginado": "html_paginado", "Soluções Públicas": "solucoes_publicas", "SUAP": "suap"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -260,6 +260,16 @@ def usa_solucoes_publicas(html):
     return bool(re.search(r'(?i)href=["\'](?:https?:)?//(?:www\.)?solucoespublicas\.com', html))
 
 
+def endereco_suap(html, url_site):
+    """Endereço do SUAP quando a página liga à consulta pública de processos (`/camara/consulta_publica/`); senão None."""
+    m = re.search(r'(?i)href=["\'](https?://[^"\'/\s]+)/camara/consulta_publica/', html)
+    if m:
+        return m.group(1)
+    if re.search(r'(?i)href=["\']/camara/consulta_publica/', html):
+        return origem(url_site)
+    return None
+
+
 def identificar_plataforma(cliente, html, url_site):
     for base in candidatos_sapl(html, url_site):
         if api_sapl_responde(cliente, base):
@@ -281,6 +291,9 @@ def identificar_plataforma(cliente, html, url_site):
         return {"plataforma": "HTML paginado", "sapl_url": None, "sagl_url": None, "sinais": []}
     if usa_solucoes_publicas(html):
         return {"plataforma": "Soluções Públicas", "sapl_url": None, "sagl_url": None, "sinais": []}
+    suap = endereco_suap(html, url_site)
+    if suap:
+        return {"plataforma": "SUAP", "sapl_url": None, "sagl_url": None, "suap_url": suap, "sinais": []}
     for base in candidatos_sagl(html, url_site):
         if api_sagl_responde(cliente, base):
             return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
@@ -319,6 +332,8 @@ def bloco_config(resultado, site):
         camara["sapl_url"] = site["sapl_url"]
     if site.get("camara_sem_papel_url"):
         camara["camara_sem_papel_url"] = site["camara_sem_papel_url"]
+    if site.get("suap_url"):
+        camara["suap_url"] = site["suap_url"]
     if site["plataforma"] in PLATAFORMAS:
         camara["plataforma"] = PLATAFORMAS[site["plataforma"]]
     return {"cidade": {"nome": resultado["municipio"]["nome"], "uf": resultado["uf"]}, "camara": camara}
@@ -355,6 +370,8 @@ def relatorio(resultado):
             linhas.append("    plataforma: HTML paginado")
         elif s["plataforma"] == "Soluções Públicas":
             linhas.append("    plataforma: Soluções Públicas")
+        elif s["plataforma"] == "SUAP":
+            linhas.append(f'    plataforma: SUAP  |  consulta pública: {s["suap_url"]}/camara/consulta_publica/')
         else:
             linhas.append("    plataforma: desconhecida  |  sinais: " + "; ".join(s["sinais"]))
     escolhido = next((s for s in resultado["sites"] if s["plataforma"] in PLATAFORMAS), resultado["sites"][0])
