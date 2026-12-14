@@ -121,6 +121,18 @@ class Fluxo(unittest.TestCase):
             self.assertIn("plataforma: Sistema Legislativo", texto)
             self.assertNotIn("sem conector", texto)
 
+    def test_agape_spl_identificado_pelo_credito_ou_pelos_links_de_consulta(self):
+        sinais = ('<a href="https://agapeconsultoria.com.br"><img src="https://agapeconsultoria.com.br/logo.png"></a>',
+                  '<a href="consulta-producao.aspx?autor=1">Proposições</a>', '<a href="/consulta-tipo.aspx">Por tipo</a>')
+        for sinal in sinais:
+            res = d.descobrir(Falso(self.respostas(HTML_CAMARA.replace("Bem-vindo", sinal))), "Cidade Exemplo/MG")
+            site = res["sites"][0]
+            self.assertEqual(site["plataforma"], "Ágape SPL")
+            self.assertEqual(d.bloco_config(res, site)["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "agape_spl"})
+            texto = d.relatorio(res)
+            self.assertIn("plataforma: Ágape SPL", texto)
+            self.assertNotIn("sem conector", texto)
+
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
         res = d.descobrir(c, "Cidade Exemplo MG")
