@@ -17,6 +17,7 @@ HTML_SL = HTML_CAMARA.replace("Bem-vindo", '<img src="https://camara-exemplo.ad.
 HTML_SAGL_LINK = HTML_CAMARA.replace("Bem-vindo", '<a href="https://e-processo.cidadeexemplo.xx.leg.br?iframe=0">Processo legislativo</a>')
 HTML_SAGL_PORTAL = HTML_CAMARA.replace("Bem-vindo", '<div id="sagl-header-root" data-portal-url="https://x.invalid"></div>')
 API_SAGL = (200, "u", json.dumps({"op": "init", "grupos": {"titulares": []}}), "application/json")
+HTML_SPLEGIS = HTML_CAMARA.replace("Bem-vindo", '<a href="https://splegisconsulta.cidadeexemplo.invalid/">Consulta</a>')
 HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
 
 
@@ -123,6 +124,33 @@ class Fluxo(unittest.TestCase):
             texto = d.relatorio(res)
             self.assertIn("plataforma: Sistema Legislativo", texto)
             self.assertNotIn("sem conector", texto)
+
+    def test_splegis_identificado_por_link_ou_quadro(self):
+        for html in (HTML_SPLEGIS, HTML_CAMARA.replace("Bem-vindo", '<iframe src="https://splegispd.invalid/pasta/Presencas.html"></iframe>')):
+            res = d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")
+            site = res["sites"][0]
+            self.assertEqual(site["plataforma"], "SPLEGIS")
+            bloco = d.bloco_config(res, site)
+            self.assertEqual(bloco["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "splegis"})
+            texto = d.relatorio(res)
+            self.assertIn("plataforma: SPLEGIS", texto)
+            self.assertNotIn("sem conector", texto)
+
+    def test_splegis_nao_reconhece_texto_solto(self):
+        res = d.descobrir(Falso(self.respostas(HTML_CAMARA.replace("Bem-vindo", "<p>sistema splegis</p>"))), "Cidade Exemplo/MG")
+        self.assertEqual(res["sites"][0]["plataforma"], "desconhecida")
+
+    def test_camara_sem_papel_identificada_por_link_do_dominio_da_plataforma(self):
+        html = HTML_CAMARA.replace("Bem-vindo", '<a href="https://camara.camarasempapel.exemplo.invalid/consulta.aspx?x=1">Processo legislativo</a>')
+        res = d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "Câmara sem Papel")
+        self.assertEqual(site["camara_sem_papel_url"], "https://camara.camarasempapel.exemplo.invalid")
+        self.assertEqual(d.bloco_config(res, site)["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "camara_sem_papel",
+                                                              "camara_sem_papel_url": "https://camara.camarasempapel.exemplo.invalid"})
+        texto = d.relatorio(res)
+        self.assertIn("plataforma: Câmara sem Papel", texto)
+        self.assertNotIn("sem conector", texto)
 
     def test_sagl_identificado_por_link_do_portal_e_usa_o_portal_como_url_base(self):
         r = self.respostas(HTML_SAGL_LINK)
