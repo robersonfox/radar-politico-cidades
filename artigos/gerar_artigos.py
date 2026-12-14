@@ -97,7 +97,7 @@ def lista_wiki():
     for p in props:
         por_rotulo[p["subtipo_rotulo"]] = por_rotulo.get(p["subtipo_rotulo"], 0) + 1
     detalhe = "; ".join(f"{r}: {milhar(n)}" for r, n in sorted(por_rotulo.items(), key=lambda x: config.slugify(x[0])))
-    L.append(f"- **Proposições de {ANOS_COBERTOS}:** {milhar(len(props))} registros. Por tipo, como a Câmara classifica: {detalhe}.")
+    L.append(f"- **Proposições de {ANOS_COBERTOS}:** {milhar(len(props))} {'registro' if len(props) == 1 else 'registros'}. Por tipo, como a Câmara classifica: {detalhe}.")
     plen = [s for s in sessoes if s["categoria"] == "plenaria"]
     reun = [s for s in sessoes if s["categoria"] == "comissao"]
     L.append(f"- **Sessões:** {milhar(len(sessoes))} reuniões no total, das quais {milhar(len(plen))} sessões plenárias e {milhar(len(reun))} reuniões de comissão. "
