@@ -85,6 +85,12 @@ class ParsersTeste(unittest.TestCase):
                          [("Vereador Um", "AAA", BASE + "/vereadores/1"), ("Vereadora Dois", "BBB", BASE + "/vereadores/2"),
                           ("Vereador Tres", "CCC", BASE + "/vereadores/3")])
 
+    def test_vereador_sem_link_no_proprio_cartao_nao_herda_o_do_vizinho(self):
+        sem_link = vereador("Vereadora Dois", "BBB", 2).replace(f'<a href="{BASE}/vereadores/2">', "<a>")
+        v = hp.parse_vereadores("<main><div class='row'>" + vereador("Vereador Um", "AAA", 1) + sem_link + "</div></main>")
+        self.assertEqual([(x["nome_parlamentar"], x["partido"], x["url"]) for x in v],
+                         [("Vereador Um", "AAA", BASE + "/vereadores/1"), ("Vereadora Dois", "BBB", "")])
+
     def test_proposicao_le_campos_e_ignora_a_movimentacao(self):
         p = hp.parse_proposicoes(PROP_1)
         self.assertEqual(len(p), 2)
@@ -136,6 +142,13 @@ class ColetaTeste(unittest.TestCase):
         self.coletar(paginas=dict(PAGINAS, **{"/projetos-leix?pagina=2": PROP_3}))
         self.assertIn(BASE + "/projetos-leix?pagina=2", self.cli.pedidos)
         self.assertNotIn(BASE + "/projetos-leix?pagina=3", self.cli.pedidos)
+
+    def test_proposicoes_sem_id_interno_nao_se_descartam_entre_si(self):
+        sem_botao = lambda t, e: item(t, e, 1, "Vereador Um").replace('<button data-target="#collapseCard1">Movimentação</button>', "")
+        html = "<main>" + sem_botao("Projeto de Lei Nº 12 de 2026", "EMENTA UM.") + sem_botao("Projeto de Lei Nº 11 de 2026", "EMENTA DOIS.") \
+            + sem_botao("Projeto de Lei Nº 10 de 2026", "EMENTA TRES.") + "</main>"
+        s = self.coletar(paginas=dict(PAGINAS, **{"/projetos-leix": html}))
+        self.assertEqual([x["id"] for x in s["proposicoes"]], ["12-2026", "11-2026", "10-2026"])
 
     def test_ano_fora_dos_anos_pedidos_nao_e_coletado(self):
         s = self.coletar(anos=(2025, 2026))

@@ -35,7 +35,7 @@ def parse_vereadores(html):
     saida = []
     for titulo in selecionar(arvore(html), "h6.card-title"):
         coluna = titulo.pai
-        while coluna is not None and um(coluna, "a[href]") is None:
+        while coluna.pai is not None and um(coluna, "a[href]") is None and len(selecionar(coluna.pai, "h6.card-title")) == 1:
             coluna = coluna.pai
         link = um(coluna, "a[href]")
         saida.append({
@@ -192,11 +192,12 @@ class Coleta:
             if not itens:
                 break
             for i in itens:
-                if i["ano"] not in self.anos or i["id"] in vistos:
+                chave = i["id"] if i["id"] is not None else f"{i['numero']}-{i['ano']}"
+                if i["ano"] not in self.anos or chave in vistos:
                     continue
                 if len(self.r_proposicoes) >= self.limite:
                     break
-                vistos.add(i["id"])
+                vistos.add(chave)
                 self.r_proposicoes.append(self.proposicao(i))
             if len(self.r_proposicoes) >= self.limite:
                 self.atingiu.add("materias")
