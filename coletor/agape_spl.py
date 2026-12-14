@@ -257,7 +257,6 @@ class Cliente:
                 self.dormir(falta)
         corpo = None
         for tentativa in range(3):
-            self._ultima = time.monotonic()
             self.requisicoes += 1
             try:
                 corpo = self.abrir(url) if dados is None else self.abrir(url, dados)
@@ -268,6 +267,8 @@ class Cliente:
                 if tentativa == 2 or self.requisicoes >= self.max:
                     raise ColetaErro(f"falha de rede em {url}: {e}")
                 self.dormir(self.pausa * 2)
+            finally:
+                self._ultima = time.monotonic()
         if "__VIEWSTATE" not in corpo:
             raise ColetaErro(f"resposta sem o formulário da plataforma (possível verificação anti-robô ou página de erro): {url}")
         with open(arq, "w", encoding="utf-8") as f:

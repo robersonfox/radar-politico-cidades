@@ -442,7 +442,6 @@ class Cliente:
                 self.dormir(falta)
         corpo = None
         for tentativa in range(3):
-            self._ultima = time.monotonic()
             self.requisicoes += 1
             try:
                 corpo = self.abrir(url)
@@ -453,6 +452,8 @@ class Cliente:
                 if tentativa == 2 or self.requisicoes >= self.max:
                     raise ColetaErro(f"falha de rede em {url}: {e}")
                 self.dormir(self.pausa * 2)
+            finally:
+                self._ultima = time.monotonic()
         with open(arq, "w", encoding="utf-8") as f:
             f.write(corpo)
         return corpo

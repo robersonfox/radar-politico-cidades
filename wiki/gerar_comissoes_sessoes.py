@@ -38,7 +38,7 @@ _primeiro = {}
 
 
 def _indexar(sessoes):
-    for s in sorted(sessoes, key=lambda s: (s["data"], s["id"])):
+    for s in sorted(sessoes, key=lambda s: (s["data"], str(s["id"]))):
         if not eh_comissao(s):
             _primeiro.setdefault(f"sessao-{s['data']}-{C.ascii_slug(s['tipo'])}", s["id"])
 
@@ -97,7 +97,7 @@ def montar():
     w = C.Wiki("comissoes_sessoes", ["comissoes", "sessoes"])
     vers = C.J("vereadores")
     nomes = {v["id"]: v["nome_parlamentar"] for v in vers}
-    sessoes = sorted(C.J("sessoes"), key=lambda s: (s["data"], s["id"]))
+    sessoes = sorted(C.J("sessoes"), key=lambda s: (s["data"], str(s["id"])))
     pres = {}
     for r in C.J("presencas"):
         if r["vereador_id"]:
@@ -163,7 +163,7 @@ def montar():
     for a in ANOS:
         do_ano = [s for s in plen if s["data"].startswith(str(a))]
         linhas = []
-        for s in sorted(do_ano, key=lambda s: (s["data"], s["id"]), reverse=True):
+        for s in sorted(do_ano, key=lambda s: (s["data"], str(s["id"])), reverse=True):
             montar_sessao(w, s, pres, pauta, nomes, vv)
             futura = s["futura_na_coleta"]
             cont = {}
@@ -211,7 +211,7 @@ def montar():
 
 def montar_reunioes(w, d, nome, ano, lista, pres, pauta, nomes, vv, d_comissao_):
     itens = []
-    for s in sorted(lista, key=lambda s: (s["data"], s["id"]), reverse=True):
+    for s in sorted(lista, key=lambda s: (s["data"], str(s["id"])), reverse=True):
         sec = f"{br(s['data'])} {s['hora'] or ''} - {s['titulo']}".replace("  ", " ")
         meta = [f"Tipo: {esc(s['tipo'])} +"]
         if s["futura_na_coleta"]:

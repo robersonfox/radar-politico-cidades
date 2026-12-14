@@ -80,7 +80,6 @@ class Cliente:
             falta = self.pausa - (time.monotonic() - self._ultima)
             if falta > 0:
                 self.dormir(falta)
-        self._ultima = time.monotonic()
         self.requisicoes += 1
         try:
             texto = self.abrir(f"{self.api}/{path.strip('/')}?{consulta}", corpo)
@@ -88,6 +87,8 @@ class Cliente:
             raise ColetaErro(f"HTTP {e.code} em {path}")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise ColetaErro(f"falha de rede em {path}: {e}")
+        finally:
+            self._ultima = time.monotonic()
         try:
             dados = json.loads(texto)
         except ValueError:
