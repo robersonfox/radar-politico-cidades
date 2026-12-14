@@ -6,6 +6,7 @@ Uso: python3 wiki/gerar_wiki.py   (le dados/tratado; nao usa rede; grava saida/w
 import sys
 
 import comum as C
+import habilidades
 from comum import esc, wl, url_macro, url_camara, tabela, br, milhar, paginar, item_proposicao, chave_data, rodape
 
 ANOS = C.ANOS
@@ -43,13 +44,16 @@ def montar():
             por_ver[vid].append(p)
     n_outro = sum(1 for p in props if "outro" in C.categorias(p))
 
+    ctx = {"dados": C.J, "anos": C.config.anos_da_cobertura(C.CFG, C.COBERTURA), "amostra": C.AMOSTRA, "data_coleta": C.CFG["data_coleta"],
+           "vereadores": vers, "d_vereador": d_vereador, "esc": esc, "wl": wl, "tabela": tabela}
+    skills = habilidades.Habilidades(habilidades.descobrir(), ctx)
     for v in vers:
-        montar_vereador(w, v, d_vereador(v), por_ver[v["id"]], nomes, sess, pres, com, votos)
-    montar_raiz(w, vers, props, n_outro)
+        montar_vereador(w, v, d_vereador(v), por_ver[v["id"]], nomes, sess, pres, com, votos, skills)
+    montar_raiz(w, vers, props, n_outro, skills)
     return w
 
 
-def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos):
+def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos, skills):
     nome = v["nome_parlamentar"]
     tipos = []  # (d_sub, rotulo, total por ano)
     subs = []
@@ -136,6 +140,7 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos):
         corpo.append("A Câmara lista todos os autores no mesmo campo, então os números incluem proposições assinadas em conjunto. Tipos como a Câmara classifica.")
         linhas = [[esc(r)] + [str(c[a]) for a in ANOS] + [str(tot)] for r, c, tot, _ in tipos]
         corpo.append(tabela(["Tipo"] + [str(a) for a in ANOS] + ["Total"], linhas, "3," + ",".join("1" for _ in ANOS) + ",1"))
+    corpo += skills.vereador(v)
     corpo.append("== Páginas deste vereador")
     corpo += [f"* {wl(dd, rot)} ({n})" for dd, rot, n in subs]
     if not subs:
@@ -155,12 +160,13 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos):
              "\n\n".join(corpo))
 
 
-def montar_raiz(w, vers, props, n_outro):
+def montar_raiz(w, vers, props, n_outro, skills):
     n_ver = sum(1 for p in props if "vereador" in C.categorias(p))
     corpo = [f"Dados oficiais da {C.NOME_CAMARA} sobre os {len(vers)} vereadores da legislatura {esc(C.LEGISLATURA)}, coletados em {C.data_coleta()}. "
              f"Cobertura: proposições, reuniões e comissões de {C.ANOS_TEXTO}.{C.AVISO_AMOSTRA} Termos: {url_macro(C.URL_GLOSSARIO, 'Glossário')}.",
              "== Vereadores (ordem alfabética)"]
     corpo += [f"* {wl(d_vereador(v), v['nome_parlamentar'])} - {esc(v['partido'])}" for v in vers]
+    corpo += skills.lista()
     corpo += ["== O que a página de cada vereador mostra",
               "As proposições em que ele consta na autoria, por tipo (indicações, moções, projetos, leis e outras normas) e ano, com ementa, situação oficial e link da Câmara; "
               "a presença registrada pela Câmara nas reuniões; as comissões de que é membro; e votos nominais, se a Câmara os publica.",
