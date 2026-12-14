@@ -133,7 +133,7 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos, skills):
              "== O que esta página mostra e o que não mostra",
              "Mostra: as proposições em que o vereador consta na autoria, por tipo e ano; a presença registrada pela Câmara nas reuniões; as comissões de que a Câmara o lista como membro; "
              "e os votos nominais, se a Câmara os publica na página da reunião.",
-             "Não mostra: nota, comparação entre vereadores nem interpretação de voto. A quantidade de proposições não mede atuação. "
+             "Não mostra: nota, ordenação por desempenho nem interpretação de voto. A quantidade de proposições não mede atuação. "
              "Votos só aparecem quando a Câmara os publica com o nome do vereador."]
     if tipos:
         corpo.append("== Proposições em que consta na autoria")
@@ -171,7 +171,7 @@ def montar_raiz(w, vers, props, n_outro, skills):
               "As proposições em que ele consta na autoria, por tipo (indicações, moções, projetos, leis e outras normas) e ano, com ementa, situação oficial e link da Câmara; "
               "a presença registrada pela Câmara nas reuniões; as comissões de que é membro; e votos nominais, se a Câmara os publica.",
               "== O que não mostra",
-              "Não há nota nem comparação entre vereadores. A quantidade de proposições ou de presenças não mede atuação. Este projeto não deduz voto. "
+              "Não há nota nem ordenação por desempenho entre vereadores. O gráfico de proposições mostra só a contagem de cada vereador, em ordem alfabética; a quantidade de proposições ou de presenças não mede atuação. Este projeto não deduz voto. "
               "O nome usado é o nome parlamentar da Câmara.",
               "== Cobertura dos dados",
               f"Proposições de {C.ANOS_TEXTO} {C.COLETADAS}: {milhar(len(props))}, das quais {milhar(n_ver)} com ao menos um vereador na autoria. "

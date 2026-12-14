@@ -45,7 +45,7 @@ Para entender os termos, veja o [Glossário]({{link_glossario}}).
 
 ## Neutralidade
 
-Listas de vereadores, partidos e comissões seguem ordem alfabética; as demais listas seguem a ordem das datas. Não há nota nem comparação entre vereadores. O projeto mostra os dados e deixa a conclusão para quem lê.
+Listas de vereadores, partidos e comissões seguem ordem alfabética; as demais listas seguem a ordem das datas. Não há nota nem ordenação por desempenho entre vereadores; o gráfico de proposições mostra só a contagem de cada um, em ordem alfabética. O projeto mostra os dados e deixa a conclusão para quem lê.
 
 ## Independência e como apontar um erro
 
