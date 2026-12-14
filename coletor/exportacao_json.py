@@ -82,7 +82,6 @@ class Cliente:
             falta = self.pausa - (time.monotonic() - self._ultima)
             if falta > 0:
                 self.dormir(falta)
-        self._ultima = time.monotonic()
         self.requisicoes += 1
         try:
             corpo = self.abrir(url)
@@ -90,6 +89,8 @@ class Cliente:
             raise ColetaErro(f"HTTP {e.code} em {path}")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise ColetaErro(f"falha de rede em {path}: {e}")
+        finally:
+            self._ultima = time.monotonic()
         if valido is not None and not valido(corpo):
             raise ColetaErro(f"resposta inesperada em {path}")
         with open(arq, "w", encoding="utf-8") as f:
