@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo ou Exportação JSON) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL, Processo Legislativo Eletrônico da Ágape ou Exportação JSON) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "Exportação JSON": "exportacao_json"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl", "Ágape SPL": "agape_spl", "Exportação JSON": "exportacao_json"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -191,6 +191,53 @@ def usa_sistema_legislativo(html):
     return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*sistemalegislativo\.com\.br', html))
 
 
+def usa_agape_spl(html):
+    """True se a página traz o crédito da Ágape Consultoria ou links das consultas do Processo Legislativo Eletrônico."""
+    return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*(?:agapeconsultoria\.com\.br|consulta-(?:producao|tipo)\.aspx)', html))
+
+
+def usa_splegis(html):
+    """True se links, imagens ou quadros da página apontam para um host da plataforma SPLEGIS."""
+    return bool(re.search(r'(?i)(?:href|src)=["\'](?:https?:)?//[^/"\']*splegis[^/"\']*', html))
+
+
+def endereco_camara_sem_papel(html):
+    """Origem do host `*camarasempapel.*` citado em links ou imagens da página, ou None."""
+    m = re.search(r'(?i)(?:href|src)=["\'](https?://[^"\'/\s]*camarasempapel\.[^"\'/\s]+)', html)
+    return origem(m.group(1)) if m else None
+
+
+def candidatos_sagl(html, url_site):
+    achados = []
+    for href in re.findall(r'(?i)href=["\']([^"\']+)', html):
+        absoluto = urllib.parse.urljoin(url_site, href)
+        p = urllib.parse.urlparse(absoluto)
+        if p.scheme in ("http", "https") and p.netloc.lower().startswith(("e-processo.", "sagl.")):
+            achados.append(origem(absoluto))
+    if re.search(r"sagl-(?:header|footer)-root", html):
+        achados.append(origem(url_site))
+    unicos = []
+    for a in achados:
+        if a not in unicos:
+            unicos.append(a)
+    return unicos[:3]
+
+
+def api_sagl_responde(cliente, base):
+    """True se `<base>/@@vereadores?op=init` devolve JSON com o campo `grupos`."""
+    try:
+        status, _, corpo, _ = cliente.buscar(base.rstrip("/") + "/@@vereadores?op=init")
+    except OSError:
+        return False
+    if status != 200:
+        return False
+    try:
+        dados = json.loads(corpo)
+    except ValueError:
+        return False
+    return isinstance(dados, dict) and isinstance(dados.get("grupos"), dict)
+
+
 def usa_exportacao_json(html):
     """True se a página liga as listas de projetos de lei e de sessões no padrão dos portais com exportação pública."""
     return bool(re.search(r'(?i)href=["\'][^"\']*/legislacao/projetos-de-lei["\'/?]', html)
@@ -200,12 +247,22 @@ def usa_exportacao_json(html):
 def identificar_plataforma(cliente, html, url_site):
     for base in candidatos_sapl(html, url_site):
         if api_sapl_responde(cliente, base):
-            return {"plataforma": "SAPL", "sapl_url": base, "sinais": []}
+            return {"plataforma": "SAPL", "sapl_url": base, "sagl_url": None, "sinais": []}
     if usa_sistema_legislativo(html):
-        return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sinais": []}
+        return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sagl_url": None, "sinais": []}
+    if usa_splegis(html):
+        return {"plataforma": "SPLEGIS", "sapl_url": None, "sagl_url": None, "sinais": []}
+    csp = endereco_camara_sem_papel(html)
+    if csp:
+        return {"plataforma": "Câmara sem Papel", "sapl_url": None, "sagl_url": None, "camara_sem_papel_url": csp, "sinais": []}
+    if usa_agape_spl(html):
+        return {"plataforma": "Ágape SPL", "sapl_url": None, "sagl_url": None, "sinais": []}
     if usa_exportacao_json(html):
-        return {"plataforma": "Exportação JSON", "sapl_url": None, "sinais": []}
-    return {"plataforma": "desconhecida", "sapl_url": None, "sinais": sinais(html, url_site)}
+        return {"plataforma": "Exportação JSON", "sapl_url": None, "sagl_url": None, "sinais": []}
+    for base in candidatos_sagl(html, url_site):
+        if api_sagl_responde(cliente, base):
+            return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
+    return {"plataforma": "desconhecida", "sapl_url": None, "sagl_url": None, "sinais": sinais(html, url_site)}
 
 
 def examinar(cliente, url, nome_municipio):
@@ -235,9 +292,11 @@ def descobrir(cliente, entrada, url=None):
 
 
 def bloco_config(resultado, site):
-    camara = {"url_base": origem(site["url"])}
+    camara = {"url_base": site["sagl_url"] or origem(site["url"])}
     if site["sapl_url"]:
         camara["sapl_url"] = site["sapl_url"]
+    if site.get("camara_sem_papel_url"):
+        camara["camara_sem_papel_url"] = site["camara_sem_papel_url"]
     if site["plataforma"] in PLATAFORMAS:
         camara["plataforma"] = PLATAFORMAS[site["plataforma"]]
     return {"cidade": {"nome": resultado["municipio"]["nome"], "uf": resultado["uf"]}, "camara": camara}
@@ -258,6 +317,14 @@ def relatorio(resultado):
             linhas.append(f'    plataforma: SAPL  |  API: {s["sapl_url"]}/api/')
         elif s["plataforma"] == "Sistema Legislativo":
             linhas.append("    plataforma: Sistema Legislativo")
+        elif s["plataforma"] == "SPLEGIS":
+            linhas.append("    plataforma: SPLEGIS")
+        elif s["plataforma"] == "Câmara sem Papel":
+            linhas.append(f'    plataforma: Câmara sem Papel  |  API: {s["camara_sem_papel_url"]}/api/')
+        elif s["plataforma"] == "SAGL":
+            linhas.append(f'    plataforma: SAGL  |  API: {s["sagl_url"]}/@@vereadores')
+        elif s["plataforma"] == "Ágape SPL":
+            linhas.append("    plataforma: Ágape SPL")
         elif s["plataforma"] == "Exportação JSON":
             linhas.append("    plataforma: Exportação JSON")
         else:
