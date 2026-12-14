@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL, Processo Legislativo Eletrônico da Ágape ou Exportação JSON) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL, Processo Legislativo Eletrônico da Ágape, Exportação JSON ou Rails com votações em CSV) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl", "Ágape SPL": "agape_spl", "Exportação JSON": "exportacao_json"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl", "Ágape SPL": "agape_spl", "Exportação JSON": "exportacao_json", "Rails com votações em CSV": "rails_votacoes"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -244,6 +244,12 @@ def usa_exportacao_json(html):
                 and re.search(r'(?i)href=["\'][^"\']*/legislativo/sessoes/pautas["\'/?]', html))
 
 
+def usa_rails_votacoes(html):
+    """True se a página liga as sessões plenárias (/sessoes_plenarias) e um subdomínio votacoes.* de votos nominais."""
+    return bool(re.search(r'(?i)href=["\'](?:https?://[^/"\']+)?/sessoes_plenarias', html)
+                and re.search(r'(?i)href=["\']https?://votacoes\.', html))
+
+
 def identificar_plataforma(cliente, html, url_site):
     for base in candidatos_sapl(html, url_site):
         if api_sapl_responde(cliente, base):
@@ -259,6 +265,8 @@ def identificar_plataforma(cliente, html, url_site):
         return {"plataforma": "Ágape SPL", "sapl_url": None, "sagl_url": None, "sinais": []}
     if usa_exportacao_json(html):
         return {"plataforma": "Exportação JSON", "sapl_url": None, "sagl_url": None, "sinais": []}
+    if usa_rails_votacoes(html):
+        return {"plataforma": "Rails com votações em CSV", "sapl_url": None, "sagl_url": None, "sinais": []}
     for base in candidatos_sagl(html, url_site):
         if api_sagl_responde(cliente, base):
             return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
@@ -327,6 +335,8 @@ def relatorio(resultado):
             linhas.append("    plataforma: Ágape SPL")
         elif s["plataforma"] == "Exportação JSON":
             linhas.append("    plataforma: Exportação JSON")
+        elif s["plataforma"] == "Rails com votações em CSV":
+            linhas.append("    plataforma: Rails com votações em CSV")
         else:
             linhas.append("    plataforma: desconhecida  |  sinais: " + "; ".join(s["sinais"]))
     escolhido = next((s for s in resultado["sites"] if s["plataforma"] in PLATAFORMAS), resultado["sites"][0])
