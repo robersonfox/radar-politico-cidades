@@ -93,8 +93,30 @@ class PipelineExemploTest(unittest.TestCase):
         md = ler(os.path.join(self.saida, "artigos", d + ".md"))
         for partido in ("AVANTE", "NOVO", "PDT", "PSD"):
             self.assertIn(f"**{partido}**", md)
+        self.assertIn("**MDB**", md)
         self.assertNotIn("**REDE**", md)
-        self.assertIn("MDB (Vereador Cinco)", md)
+        self.assertNotIn("ficam sem categoria aqui", md)
+
+    def test_classificacao_lista_partido_sem_classificacao(self):
+        dados = tempfile.mkdtemp(prefix="dados-sem-classificacao-")
+        saida = tempfile.mkdtemp(prefix="saida-sem-classificacao-")
+        try:
+            tratado = os.path.join(dados, "tratado")
+            shutil.copytree(os.path.join(RAIZ, "exemplo", "dados", "tratado"), tratado)
+            caminho = os.path.join(tratado, "vereadores.json")
+            vereadores = json.loads(ler(caminho))
+            vereadores[-1]["partido"] = "XYZ"
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump(vereadores, f, ensure_ascii=False)
+            r = roda(saida, (), {"DADOS_TRATADO": tratado, "CIDADE_CONFIG": os.path.join(RAIZ, "exemplo", "cidade.config.json")})
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            d = config.d_artigos(self.cfg)["classificacao"]
+            md = ler(os.path.join(saida, "artigos", d + ".md"))
+            self.assertIn("XYZ (Vereador Cinco)", md)
+            self.assertNotIn("**XYZ**", md)
+        finally:
+            shutil.rmtree(dados, ignore_errors=True)
+            shutil.rmtree(saida, ignore_errors=True)
 
     def test_verificador_reprova_palavra_de_julgamento(self):
         saida = tempfile.mkdtemp(prefix="saida-neg-")

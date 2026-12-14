@@ -1,5 +1,5 @@
 {
- "_origem": "Tabela 1 do artigo citado em 'fonte', conferida na página HTML do SciELO, incluindo AGIR, NOVO, PDT e REDE. Só estes 9 partidos constam neste arquivo; para incluir outros, acrescente a linha da Tabela 1 com os mesmos campos.",
+ "_origem": "Tabela 1 do artigo citado em 'fonte', conferida na página HTML do SciELO. Traz os partidos da Tabela 1 que têm correspondência conferida com uma sigla atual das câmaras; as linhas de siglas extintas, fundidas ou renomeadas sem correspondência explícita no artigo não foram incluídas. Para incluir outros, acrescente a linha da Tabela 1 com os mesmos campos.",
  "fonte": {
   "titulo": "O desaparecimento do centro ideológico no sistema partidário brasileiro: a classificação mais atualizada dos experts",
   "autoria": "Bruno Bolognesi (UFPR), Ednaldo Ribeiro (UEM), Adriano Codato (UFPR), Bruno Fernando da Silva (UFPR)",
@@ -9,7 +9,7 @@
   "url": "http://www.scielo.br/j/op/a/hv8GBg9hfCCZLwcWktfYhtC/?lang=pt",
   "dados_abertos": "Harvard Dataverse, doi:10.7910/DVN/MFIXKW (informado pelo artigo; não conferido diretamente)",
   "licenca": "CC BY 4.0 (declarada no artigo)",
-  "acesso": "11/12/2026",
+  "acesso": "14/12/2026",
   "metodo": "Expert survey online com cientistas políticos brasileiros e brasilianistas (lista da ABCP; 978 questionários enviados, retorno de 48,8% em 2022). Duas ondas (julho de 2018 e 2022). Escala de 11 pontos, de 0 (extrema esquerda) a 10 (extrema direita). Categoria atribuída pela média (coluna 'média ponderada', ajustada pela razão entre as médias de 2018 e 2022).",
   "categorias_originais": [
    "extrema esquerda (0 a 1,5)",
@@ -107,6 +107,169 @@
    "trecho": "Linha REDE da Tabela 1: 4.77 | 3.69 | 3,802 | centro-esquerda",
    "localizacao": "Seção Resultados, Tabela 1 (sigla 'REDE' na fonte)",
    "observacao": "Categoria igual com média bruta de 2022 (3,69) e com a ponderada."
+  },
+  "PSTU": {
+   "categoria_na_fonte": "extrema esquerda",
+   "media_2018": 0.51,
+   "media_2022": 0.51,
+   "media_ponderada": 0.525,
+   "trecho": "Linha PSTU da Tabela 1: 0.51 | 0.51 | 0,525 | extrema esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PSTU' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (0,51) e com a ponderada."
+  },
+  "PCO": {
+   "categoria_na_fonte": "extrema esquerda",
+   "media_2018": 0.61,
+   "media_2022": 0.55,
+   "media_ponderada": 0.566,
+   "trecho": "Linha PCO da Tabela 1: 0.61 | 0.55 | 0,566 | extrema esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PCO' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (0,55) e com a ponderada."
+  },
+  "PCB": {
+   "categoria_na_fonte": "extrema esquerda",
+   "media_2018": 0.91,
+   "media_2022": 0.69,
+   "media_ponderada": 0.711,
+   "trecho": "Linha PCB da Tabela 1: 0.91 | 0.69 | 0,711 | extrema esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PCB' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (0,69) e com a ponderada."
+  },
+  "PSOL": {
+   "categoria_na_fonte": "extrema esquerda",
+   "media_2018": 1.28,
+   "media_2022": 1.41,
+   "media_ponderada": 1.453,
+   "trecho": "Linha PSOL da Tabela 1: 1.28 | 1.41 | 1,453 | extrema esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PSOL' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (1,41) e com a ponderada."
+  },
+  "UP": {
+   "categoria_na_fonte": "esquerda",
+   "media_2018": null,
+   "media_2022": 1.63,
+   "media_ponderada": 1.679,
+   "trecho": "Linha UP da Tabela 1: sem valor em 2018 | 1.63 | 1,679 | esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'UP' na fonte)",
+   "observacao": "O artigo informa que o partido só entrou na análise a partir da sua fundação, sem valor de 2018. Categoria igual com média bruta de 2022 (1,63) e com a ponderada."
+  },
+  "PCdoB": {
+   "categoria_na_fonte": "esquerda",
+   "media_2018": 4.6,
+   "media_2022": 1.78,
+   "media_ponderada": 1.834,
+   "trecho": "Linha PCdoB da Tabela 1: 4.60 | 1.78 | 1,834 | esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PCdoB' na fonte)",
+   "observacao": "Sigla da fonte: PCdoB. Categoria igual com média bruta de 2022 (1,78) e com a ponderada."
+  },
+  "PT": {
+   "categoria_na_fonte": "esquerda",
+   "media_2018": 2.97,
+   "media_2022": 2.68,
+   "media_ponderada": 2.761,
+   "trecho": "Linha PT da Tabela 1: 2.97 | 2.68 | 2,761 | esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PT' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (2,68) e com a ponderada."
+  },
+  "PSB": {
+   "categoria_na_fonte": "centro-esquerda",
+   "media_2018": 4.05,
+   "media_2022": 3.59,
+   "media_ponderada": 3.699,
+   "trecho": "Linha PSB da Tabela 1: 4.05 | 3.59 | 3,699 | centro-esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PSB' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (3,59) e com a ponderada."
+  },
+  "PV": {
+   "categoria_na_fonte": "centro-esquerda",
+   "media_2018": 5.29,
+   "media_2022": 4.12,
+   "media_ponderada": 4.245,
+   "trecho": "Linha PV da Tabela 1: 5.29 | 4.12 | 4,245 | centro-esquerda",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PV' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (4,12) e com a ponderada."
+  },
+  "SOLIDARIEDADE": {
+   "categoria_na_fonte": "centro-direita",
+   "media_2018": 6.5,
+   "media_2022": 6.01,
+   "media_ponderada": 6.193,
+   "trecho": "Linha SDD da Tabela 1: 6.50 | 6.01 | 6,193 | centro-direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'SDD' na fonte)",
+   "atencao": "Na tabela do artigo a linha aparece com a sigla \"SDD\". O artigo não explica a sigla. A correspondência com o Solidariedade é uma inferência deste projeto: é a única sigla da tabela que corresponde a esse partido.",
+   "observacao": "O artigo não explica a sigla SDD; a correspondência com Solidariedade é inferência deste projeto. Categoria igual com média bruta de 2022 (6,01) e com a ponderada."
+  },
+  "CIDADANIA": {
+   "categoria_na_fonte": "centro-direita",
+   "media_2018": 4.93,
+   "media_2022": 6.17,
+   "media_ponderada": 6.358,
+   "trecho": "Linha CDD da Tabela 1: 4.93 | 6.17 | 6,358 | centro-direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'CDD' na fonte)",
+   "observacao": "O artigo identifica a sigla CDD como Cidadania. Categoria igual com média bruta de 2022 (6,17) e com a ponderada."
+  },
+  "MDB": {
+   "categoria_na_fonte": "centro-direita",
+   "media_2018": 7.02,
+   "media_2022": 6.5,
+   "media_ponderada": 6.698,
+   "trecho": "Linha MDB da Tabela 1: 7.02 | 6.50 | 6,698 | centro-direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'MDB' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (6,50) e com a ponderada."
+  },
+  "PSDB": {
+   "categoria_na_fonte": "centro-direita",
+   "media_2018": 7.11,
+   "media_2022": 6.76,
+   "media_ponderada": 6.966,
+   "trecho": "Linha PSDB da Tabela 1: 7.11 | 6.76 | 6,966 | centro-direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PSDB' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (6,76) e com a ponderada."
+  },
+  "PMB": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 6.9,
+   "media_2022": 7.29,
+   "media_ponderada": 7.512,
+   "trecho": "Linha PMB da Tabela 1: 6.90 | 7.29 | 7,512 | direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PMB' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (7,29) e com a ponderada."
+  },
+  "PODE": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 7.1,
+   "media_2022": 7.44,
+   "media_ponderada": 7.666,
+   "trecho": "Linha PODE da Tabela 1: 7.10 | 7.44 | 7,666 | direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PODE' na fonte)",
+   "observacao": "Sigla da fonte: PODE. Categoria igual com média bruta de 2022 (7,44) e com a ponderada."
+  },
+  "PRTB": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 7.45,
+   "media_2022": 7.49,
+   "media_ponderada": 7.718,
+   "trecho": "Linha PRTB da Tabela 1: 7.45 | 7.49 | 7,718 | direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PRTB' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (7,49) e com a ponderada."
+  },
+  "DC": {
+   "categoria_na_fonte": "direita",
+   "media_2018": 8.11,
+   "media_2022": 8.21,
+   "media_ponderada": 8.46,
+   "trecho": "Linha DC da Tabela 1: 8.11 | 8.21 | 8,460 | direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'DC' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (8,21) e com a ponderada."
+  },
+  "PL": {
+   "categoria_na_fonte": "extrema direita",
+   "media_2018": 7.78,
+   "media_2022": 8.8,
+   "media_ponderada": 9.068,
+   "trecho": "Linha PL da Tabela 1: 7.78 | 8.80 | 9,068 | extrema direita",
+   "localizacao": "Seção Resultados, Tabela 1 (sigla 'PL' na fonte)",
+   "observacao": "Categoria igual com média bruta de 2022 (8,80) e com a ponderada."
   }
  },
  "uso_responsavel": "Classificação do PARTIDO por especialistas, segundo o método da fonte. Não mede o voto nem a posição de cada vereador, não é regra de lei e pode mudar; fontes divergem."
