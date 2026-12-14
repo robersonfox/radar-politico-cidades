@@ -388,8 +388,9 @@ class Coleta:
             per = periodos[comp["periodo"]]
             com = comissoes.get(comp["comissao"])
             for ano in self.anos:
-                if com and int(per["data_inicio"][:4]) <= ano <= int(per["data_fim"][:4]):
-                    em_exercicio = per["data_fim"] >= self.coleta and p["data_desligamento"] is None
+                fim = per["data_fim"]
+                if com and int(per["data_inicio"][:4]) <= ano and (fim is None or ano <= int(fim[:4])):
+                    em_exercicio = (fim is None or fim >= self.coleta) and p["data_desligamento"] is None
                     self.r_comissoes.append({
                         "ano_referencia": ano, "comissao": com["nome"], "tipo_comissao": tipos.get(com.get("tipo"), ""),
                         "lista": "em_exercicio" if em_exercicio else "atuou_no_ano", "cargo": cargos.get(p["cargo"], ""),

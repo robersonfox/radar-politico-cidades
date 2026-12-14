@@ -146,6 +146,15 @@ class ColetaTeste(unittest.TestCase):
         c = self.s["comissoes"][0]
         self.assertEqual((c["comissao"], c["cargo"], c["membro"], c["lista"]), ("COMISSÃO X", "PRESIDENTE", "Vereador Um", "em_exercicio"))
 
+    def test_comissao_com_periodo_sem_data_fim_esta_em_exercicio(self):
+        original = DADOS["comissoes/periodo"]
+        DADOS["comissoes/periodo"] = [{"id": 1, "data_inicio": "2026-01-01", "data_fim": None}]
+        try:
+            s = sapl.Coleta(Falso(), CFG, [2026]).tratar()
+        finally:
+            DADOS["comissoes/periodo"] = original
+        self.assertEqual([(c["comissao"], c["lista"]) for c in s["comissoes"]], [("COMISSÃO X", "em_exercicio")])
+
     def test_url_absoluta_quando_o_site_da_camara_e_outro(self):
         cfg = {**CFG, "camara": {"sapl_url": "https://sapl.exemplo.invalid", "url_base": "https://camara.exemplo.invalid"}}
         s = sapl.Coleta(Falso(), cfg, [2026]).tratar()
