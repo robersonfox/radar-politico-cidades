@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS ou Câmara sem Papel) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel ou SAGL) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -202,18 +202,52 @@ def endereco_camara_sem_papel(html):
     return origem(m.group(1)) if m else None
 
 
+def candidatos_sagl(html, url_site):
+    achados = []
+    for href in re.findall(r'(?i)href=["\']([^"\']+)', html):
+        absoluto = urllib.parse.urljoin(url_site, href)
+        p = urllib.parse.urlparse(absoluto)
+        if p.scheme in ("http", "https") and p.netloc.lower().startswith(("e-processo.", "sagl.")):
+            achados.append(origem(absoluto))
+    if re.search(r"sagl-(?:header|footer)-root", html):
+        achados.append(origem(url_site))
+    unicos = []
+    for a in achados:
+        if a not in unicos:
+            unicos.append(a)
+    return unicos[:3]
+
+
+def api_sagl_responde(cliente, base):
+    """True se `<base>/@@vereadores?op=init` devolve JSON com o campo `grupos`."""
+    try:
+        status, _, corpo, _ = cliente.buscar(base.rstrip("/") + "/@@vereadores?op=init")
+    except OSError:
+        return False
+    if status != 200:
+        return False
+    try:
+        dados = json.loads(corpo)
+    except ValueError:
+        return False
+    return isinstance(dados, dict) and isinstance(dados.get("grupos"), dict)
+
+
 def identificar_plataforma(cliente, html, url_site):
     for base in candidatos_sapl(html, url_site):
         if api_sapl_responde(cliente, base):
-            return {"plataforma": "SAPL", "sapl_url": base, "sinais": []}
+            return {"plataforma": "SAPL", "sapl_url": base, "sagl_url": None, "sinais": []}
     if usa_sistema_legislativo(html):
-        return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sinais": []}
+        return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sagl_url": None, "sinais": []}
     if usa_splegis(html):
-        return {"plataforma": "SPLEGIS", "sapl_url": None, "sinais": []}
+        return {"plataforma": "SPLEGIS", "sapl_url": None, "sagl_url": None, "sinais": []}
     csp = endereco_camara_sem_papel(html)
     if csp:
-        return {"plataforma": "Câmara sem Papel", "sapl_url": None, "camara_sem_papel_url": csp, "sinais": []}
-    return {"plataforma": "desconhecida", "sapl_url": None, "sinais": sinais(html, url_site)}
+        return {"plataforma": "Câmara sem Papel", "sapl_url": None, "sagl_url": None, "camara_sem_papel_url": csp, "sinais": []}
+    for base in candidatos_sagl(html, url_site):
+        if api_sagl_responde(cliente, base):
+            return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
+    return {"plataforma": "desconhecida", "sapl_url": None, "sagl_url": None, "sinais": sinais(html, url_site)}
 
 
 def examinar(cliente, url, nome_municipio):
@@ -243,7 +277,7 @@ def descobrir(cliente, entrada, url=None):
 
 
 def bloco_config(resultado, site):
-    camara = {"url_base": origem(site["url"])}
+    camara = {"url_base": site["sagl_url"] or origem(site["url"])}
     if site["sapl_url"]:
         camara["sapl_url"] = site["sapl_url"]
     if site.get("camara_sem_papel_url"):
@@ -272,6 +306,8 @@ def relatorio(resultado):
             linhas.append("    plataforma: SPLEGIS")
         elif s["plataforma"] == "Câmara sem Papel":
             linhas.append(f'    plataforma: Câmara sem Papel  |  API: {s["camara_sem_papel_url"]}/api/')
+        elif s["plataforma"] == "SAGL":
+            linhas.append(f'    plataforma: SAGL  |  API: {s["sagl_url"]}/@@vereadores')
         else:
             linhas.append("    plataforma: desconhecida  |  sinais: " + "; ".join(s["sinais"]))
     escolhido = next((s for s in resultado["sites"] if s["plataforma"] in PLATAFORMAS), resultado["sites"][0])

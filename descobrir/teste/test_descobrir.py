@@ -14,6 +14,9 @@ MUNICIPIOS = json.dumps([
 ])
 HTML_CAMARA = "<html><head><title>Câmara Municipal de Cidade Exemplo</title></head><body>Bem-vindo</body></html>"
 HTML_SL = HTML_CAMARA.replace("Bem-vindo", '<img src="https://camara-exemplo.ad.sistemalegislativo.com.br/slir/w65/foto.jpg">')
+HTML_SAGL_LINK = HTML_CAMARA.replace("Bem-vindo", '<a href="https://e-processo.cidadeexemplo.xx.leg.br?iframe=0">Processo legislativo</a>')
+HTML_SAGL_PORTAL = HTML_CAMARA.replace("Bem-vindo", '<div id="sagl-header-root" data-portal-url="https://x.invalid"></div>')
+API_SAGL = (200, "u", json.dumps({"op": "init", "grupos": {"titulares": []}}), "application/json")
 HTML_SPLEGIS = HTML_CAMARA.replace("Bem-vindo", '<a href="https://splegisconsulta.cidadeexemplo.invalid/">Consulta</a>')
 HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
 
@@ -148,6 +151,27 @@ class Fluxo(unittest.TestCase):
         texto = d.relatorio(res)
         self.assertIn("plataforma: Câmara sem Papel", texto)
         self.assertNotIn("sem conector", texto)
+
+    def test_sagl_identificado_por_link_do_portal_e_usa_o_portal_como_url_base(self):
+        r = self.respostas(HTML_SAGL_LINK)
+        r["https://e-processo.cidadeexemplo.xx.leg.br/@@vereadores?op=init"] = API_SAGL
+        res = d.descobrir(Falso(r), "Cidade Exemplo/MG")
+        site = res["sites"][0]
+        self.assertEqual((site["plataforma"], site["sagl_url"]), ("SAGL", "https://e-processo.cidadeexemplo.xx.leg.br"))
+        self.assertEqual(d.bloco_config(res, site)["camara"], {"url_base": "https://e-processo.cidadeexemplo.xx.leg.br", "plataforma": "sagl"})
+        self.assertIn("plataforma: SAGL", d.relatorio(res))
+        self.assertNotIn("sem conector", d.relatorio(res))
+
+    def test_sagl_identificado_pela_marca_do_portal_no_proprio_site(self):
+        r = self.respostas(HTML_SAGL_PORTAL)
+        r["https://cidadeexemplo.mg.leg.br/@@vereadores?op=init"] = API_SAGL
+        site = d.descobrir(Falso(r), "Cidade Exemplo/MG")["sites"][0]
+        self.assertEqual((site["plataforma"], site["sagl_url"]), ("SAGL", "https://cidadeexemplo.mg.leg.br"))
+
+    def test_sagl_so_vale_se_a_api_responde(self):
+        r = self.respostas(HTML_SAGL_LINK)
+        r["https://e-processo.cidadeexemplo.xx.leg.br/@@vereadores?op=init"] = (200, "u", "<html>login</html>", "text/html")
+        self.assertEqual(d.descobrir(Falso(r), "Cidade Exemplo/MG")["sites"][0]["plataforma"], "desconhecida")
 
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
