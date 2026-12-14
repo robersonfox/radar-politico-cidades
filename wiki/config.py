@@ -109,7 +109,7 @@ def validar(cfg):
     if not isinstance(anos, list) or not anos or not all(isinstance(a, int) and not isinstance(a, bool) and 1900 < a < 2200 for a in anos):
         erros.append("anos deve ser uma lista de anos inteiros, ex.: [2025, 2026]")
     relays = cfg.get("relays")
-    if not isinstance(relays, list) or not relays or not all(isinstance(r, str) and r.startswith("wss://") for r in relays):
+    if relays is not None and (not isinstance(relays, list) or not relays or not all(isinstance(r, str) and r.startswith("wss://") for r in relays)):
         erros.append("relays deve ser uma lista de endereços wss://")
     if erros:
         raise ConfigInvalida("; ".join(erros))

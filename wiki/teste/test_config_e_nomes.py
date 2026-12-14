@@ -53,6 +53,11 @@ class ConfigTest(unittest.TestCase):
         for trecho in ("cidade.uf", "perfil.pubkey", "relays", "anos", "data_coleta"):
             self.assertIn(trecho, msg)
 
+    def test_relays_pode_ficar_de_fora(self):
+        cfg = exemplo()
+        del cfg["relays"]
+        config.validar(cfg)
+
     def test_campo_obrigatorio_ausente(self):
         cfg = exemplo()
         del cfg["camara"]["nome"]
