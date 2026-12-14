@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import exportacao_json as ej  # noqa: E402
@@ -206,6 +207,19 @@ class ClienteTeste(unittest.TestCase):
             self.assertEqual(c.get("/a/b", {"formato": "json", "ano": 2026}), "[1]")
             self.assertEqual((c.requisicoes, c.do_cache, len(self.urls)), (1, 1, 1))
             self.assertEqual(self.urls[0], "https://camara.exemplo.invalid/a/b?ano=2026&formato=json")
+
+    def test_resposta_em_latin1_e_decodificada(self):
+        class Resp:
+            def read(self):
+                return "Sessão;Data".encode("latin-1")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        with mock.patch("urllib.request.urlopen", return_value=Resp()):
+            self.assertEqual(ej.Cliente._abrir("https://camara.exemplo.invalid/a"), "Sessão;Data")
 
     def test_pausa_minima_entre_requisicoes(self):
         with tempfile.TemporaryDirectory() as d:
