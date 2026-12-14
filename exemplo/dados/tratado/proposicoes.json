@@ -1,0 +1,293 @@
+[
+ {
+  "id": 1001,
+  "grupo": "indicacao",
+  "subtipo": "indicacao",
+  "subtipo_rotulo": "Indicação",
+  "titulo": "Indicação 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-02-17",
+  "situacao": "Protocolado",
+  "autores": [
+   {
+    "original": "Vereador Um",
+    "categoria": "vereador",
+    "vereador_id": "vereador-um"
+   }
+  ],
+  "ementa": "Indica ao Poder Executivo a manutenção da iluminação da Praça Exemplo.",
+  "url": "/documentos/indicacao-1-2025-1001",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1002,
+  "grupo": "indicacao",
+  "subtipo": "indicacao",
+  "subtipo_rotulo": "Indicação",
+  "titulo": "Indicação 2/2025",
+  "numero": 2,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-03-03",
+  "situacao": "Aguardando resposta do Executivo",
+  "autores": [
+   {
+    "original": "Vereadora Dois",
+    "categoria": "vereador",
+    "vereador_id": "vereadora-dois"
+   }
+  ],
+  "ementa": "Indica ao Poder Executivo a sinalização de faixa de pedestres na Rua Exemplo.",
+  "url": "/documentos/indicacao-2-2025-1002",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1003,
+  "grupo": "indicacao",
+  "subtipo": "indicacao",
+  "subtipo_rotulo": "Indicação",
+  "titulo": "Indicação 3/2025",
+  "numero": 3,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-04-22",
+  "situacao": "Protocolado",
+  "autores": [
+   {
+    "original": "Vereador Um",
+    "categoria": "vereador",
+    "vereador_id": "vereador-um"
+   },
+   {
+    "original": "Vereadora Dois",
+    "categoria": "vereador",
+    "vereador_id": "vereadora-dois"
+   }
+  ],
+  "ementa": "Indica ao Poder Executivo a poda de árvores na Avenida Exemplo.",
+  "url": "/documentos/indicacao-3-2025-1003",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1004,
+  "grupo": "indicacao",
+  "subtipo": "indicacao",
+  "subtipo_rotulo": "Indicação",
+  "titulo": "Indicação 1/2026",
+  "numero": 1,
+  "ano": 2026,
+  "ano_listagem": 2026,
+  "data_protocolo": "2026-02-02",
+  "situacao": "Protocolado",
+  "autores": [
+   {
+    "original": "Vereador Três",
+    "categoria": "vereador",
+    "vereador_id": "vereador-tres"
+   }
+  ],
+  "ementa": "Indica ao Poder Executivo a limpeza do córrego da Travessa Exemplo.",
+  "url": "/documentos/indicacao-1-2026-1004",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1005,
+  "grupo": "indicacao",
+  "subtipo": "indicacao",
+  "subtipo_rotulo": "Indicação",
+  "titulo": "Indicação 2/2026",
+  "numero": 2,
+  "ano": 2026,
+  "ano_listagem": 2026,
+  "data_protocolo": "2026-02-16",
+  "situacao": "Protocolado",
+  "autores": [
+   {
+    "original": "Vereadora Quatro",
+    "categoria": "vereador",
+    "vereador_id": "vereadora-quatro"
+   }
+  ],
+  "ementa": "Indica ao Poder Executivo a instalação de lixeiras na Praça Exemplo.",
+  "url": "/documentos/indicacao-2-2026-1005",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1006,
+  "grupo": "mocao",
+  "subtipo": "mocao",
+  "subtipo_rotulo": "Moção",
+  "titulo": "Moção 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-05-05",
+  "situacao": "Aprovado",
+  "autores": [
+   {
+    "original": "Vereador Cinco",
+    "categoria": "vereador",
+    "vereador_id": "vereador-cinco"
+   }
+  ],
+  "ementa": "Moção de aplauso à Associação Exemplo pelos trinta anos de existência.",
+  "url": "/documentos/mocao-1-2025-1006",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1007,
+  "grupo": "projeto",
+  "subtipo": "projeto-de-lei-ordinaria",
+  "subtipo_rotulo": "Projeto de Lei Ordinária",
+  "titulo": "Projeto de Lei Ordinária 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-03-04",
+  "situacao": "Aguardando parecer das comissões",
+  "autores": [
+   {
+    "original": "Vereadora Dois",
+    "categoria": "vereador",
+    "vereador_id": "vereadora-dois"
+   }
+  ],
+  "ementa": "Dispõe sobre a manutenção das praças públicas do município.",
+  "url": "/documentos/projeto-de-lei-ordinaria-1-2025-1007",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1008,
+  "grupo": "projeto",
+  "subtipo": "projeto-de-lei-ordinaria",
+  "subtipo_rotulo": "Projeto de Lei Ordinária",
+  "titulo": "Projeto de Lei Ordinária 2/2025",
+  "numero": 2,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-03-06",
+  "situacao": "Aprovado",
+  "autores": [
+   {
+    "original": "Poder Executivo",
+    "categoria": "executivo",
+    "vereador_id": null
+   }
+  ],
+  "ementa": "Autoriza o Poder Executivo a abrir crédito adicional especial no orçamento vigente.",
+  "url": "/documentos/projeto-de-lei-ordinaria-2-2025-1008",
+  "origem": "Executivo"
+ },
+ {
+  "id": 1009,
+  "grupo": "projeto",
+  "subtipo": "projeto-de-decreto-legislativo",
+  "subtipo_rotulo": "Projeto de Decreto Legislativo",
+  "titulo": "Projeto de Decreto Legislativo 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-06-02",
+  "situacao": "Protocolado",
+  "autores": [
+   {
+    "original": "Vereador Três",
+    "categoria": "vereador",
+    "vereador_id": "vereador-tres"
+   }
+  ],
+  "ementa": "Concede título honorífico à pessoa indicada na proposição.",
+  "url": "/documentos/projeto-de-decreto-legislativo-1-2025-1009",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1010,
+  "grupo": "projeto",
+  "subtipo": "projeto-de-resolucao",
+  "subtipo_rotulo": "Projeto de Resolução",
+  "titulo": "Projeto de Resolução 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-06-09",
+  "situacao": "Aprovado",
+  "autores": [
+   {
+    "original": "Mesa Diretora",
+    "categoria": "mesa_diretora",
+    "vereador_id": null
+   }
+  ],
+  "ementa": "Altera dispositivos do Regimento Interno da Câmara.",
+  "url": "/documentos/projeto-de-resolucao-1-2025-1010",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1011,
+  "grupo": "norma",
+  "subtipo": "lei-ordinaria",
+  "subtipo_rotulo": "Lei Ordinária",
+  "titulo": "Lei Ordinária 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-03-20",
+  "situacao": "Promulgado",
+  "autores": [
+   {
+    "original": "Poder Executivo",
+    "categoria": "executivo",
+    "vereador_id": null
+   }
+  ],
+  "ementa": "Autoriza o Poder Executivo a abrir crédito adicional especial no orçamento vigente.",
+  "url": "/documentos/lei-ordinaria-1-2025-1011",
+  "origem": "Executivo"
+ },
+ {
+  "id": 1012,
+  "grupo": "norma",
+  "subtipo": "lei-ordinaria",
+  "subtipo_rotulo": "Lei Ordinária",
+  "titulo": "Lei Ordinária 2/2025",
+  "numero": 2,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-07-14",
+  "situacao": "Promulgado",
+  "autores": [
+   {
+    "original": "Vereadora Quatro",
+    "categoria": "vereador",
+    "vereador_id": "vereadora-quatro"
+   }
+  ],
+  "ementa": "Institui o Dia Municipal do Voluntário.",
+  "url": "/documentos/lei-ordinaria-2-2025-1012",
+  "origem": "Legislativo"
+ },
+ {
+  "id": 1013,
+  "grupo": "outro",
+  "subtipo": "portaria",
+  "subtipo_rotulo": "Portaria",
+  "titulo": "Portaria 1/2025",
+  "numero": 1,
+  "ano": 2025,
+  "ano_listagem": 2025,
+  "data_protocolo": "2025-02-10",
+  "situacao": "Publicado",
+  "autores": [
+   {
+    "original": "Servidor Exemplo",
+    "categoria": "outro",
+    "vereador_id": null
+   }
+  ],
+  "ementa": "Designa servidor para função administrativa.",
+  "url": "/documentos/portaria-1-2025-1013",
+  "origem": "Legislativo"
+ }
+]

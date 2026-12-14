@@ -1,0 +1,145 @@
+[
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Legislação",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Presidente",
+  "membro": "Vereador Um",
+  "vereador_id": "vereador-um",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Legislação",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Relator",
+  "membro": "Vereadora Dois",
+  "vereador_id": "vereadora-dois",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Legislação",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Membro",
+  "membro": "Vereador Três",
+  "vereador_id": "vereador-tres",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Presidente",
+  "membro": "Vereadora Quatro",
+  "vereador_id": "vereadora-quatro",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Relator",
+  "membro": "Vereador Cinco",
+  "vereador_id": "vereador-cinco",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Membro",
+  "membro": "Vereador Um",
+  "vereador_id": "vereador-um",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2026,
+  "comissao": "Comissão Exemplo de Legislação",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Presidente",
+  "membro": "Vereador Um",
+  "vereador_id": "vereador-um",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2026,
+  "comissao": "Comissão Exemplo de Legislação",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Relator",
+  "membro": "Vereadora Dois",
+  "vereador_id": "vereadora-dois",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2026,
+  "comissao": "Comissão Exemplo de Legislação",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Membro",
+  "membro": "Vereador Três",
+  "vereador_id": "vereador-tres",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2026,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Presidente",
+  "membro": "Vereadora Quatro",
+  "vereador_id": "vereadora-quatro",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2026,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Relator",
+  "membro": "Vereador Cinco",
+  "vereador_id": "vereador-cinco",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2026,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "em_exercicio",
+  "cargo": "Membro",
+  "membro": "Vereador Um",
+  "vereador_id": "vereador-um",
+  "inicio": null,
+  "fim": null
+ },
+ {
+  "ano_referencia": 2025,
+  "comissao": "Comissão Exemplo de Orçamento",
+  "tipo_comissao": "Comissão permanente",
+  "lista": "atuou_no_ano",
+  "cargo": "Membro",
+  "membro": "Vereador Três",
+  "vereador_id": "vereador-tres",
+  "inicio": "2025-01-01",
+  "fim": "2025-06-30"
+ }
+]

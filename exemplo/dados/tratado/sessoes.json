@@ -1,0 +1,74 @@
+[
+ {
+  "id": 101,
+  "url": "/sessoes/101",
+  "titulo": "Sessão Ordinária de 10/03/2025",
+  "data": "2025-03-10",
+  "hora": "15:00",
+  "tipo": "Ordinária",
+  "categoria": "plenaria",
+  "comissao": null,
+  "futura_na_coleta": false,
+  "video": "https://video.exemplo.invalid/101"
+ },
+ {
+  "id": 102,
+  "url": "/sessoes/102",
+  "titulo": "Sessão Extraordinária de 16/06/2025",
+  "data": "2025-06-16",
+  "hora": "19:00",
+  "tipo": "Extraordinária",
+  "categoria": "plenaria",
+  "comissao": null,
+  "futura_na_coleta": false,
+  "video": null
+ },
+ {
+  "id": 103,
+  "url": "/sessoes/103",
+  "titulo": "Sessão Ordinária de 09/02/2026",
+  "data": "2026-02-09",
+  "hora": "15:00",
+  "tipo": "Ordinária",
+  "categoria": "plenaria",
+  "comissao": null,
+  "futura_na_coleta": false,
+  "video": null
+ },
+ {
+  "id": 104,
+  "url": "/sessoes/104",
+  "titulo": "Reunião da Comissão Exemplo de Legislação",
+  "data": "2025-04-07",
+  "hora": "10:00",
+  "tipo": "Reunião",
+  "categoria": "comissao",
+  "comissao": "Comissão Exemplo de Legislação",
+  "futura_na_coleta": false,
+  "video": null
+ },
+ {
+  "id": 105,
+  "url": "/sessoes/105",
+  "titulo": "Reunião da Comissão Exemplo de Orçamento",
+  "data": "2025-05-12",
+  "hora": "10:00",
+  "tipo": "Reunião",
+  "categoria": "comissao",
+  "comissao": "Comissão Exemplo de Orçamento",
+  "futura_na_coleta": false,
+  "video": null
+ },
+ {
+  "id": 106,
+  "url": "/sessoes/106",
+  "titulo": "Reunião da Comissão Exemplo de Legislação",
+  "data": "2026-03-09",
+  "hora": "10:00",
+  "tipo": "Reunião",
+  "categoria": "comissao",
+  "comissao": "Comissão Exemplo de Legislação",
+  "futura_na_coleta": true,
+  "video": null
+ }
+]

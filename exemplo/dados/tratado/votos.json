@@ -1,0 +1,137 @@
+[
+ {
+  "sessao_id": 101,
+  "votacao_id": 9001,
+  "documento_id": 1007,
+  "materia": "Projeto de Lei Ordinária 1/2025",
+  "vereador_id": "vereador-um",
+  "parlamentar": "Vereador Um",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9001,
+  "documento_id": 1007,
+  "materia": "Projeto de Lei Ordinária 1/2025",
+  "vereador_id": "vereadora-dois",
+  "parlamentar": "Vereadora Dois",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9001,
+  "documento_id": 1007,
+  "materia": "Projeto de Lei Ordinária 1/2025",
+  "vereador_id": "vereador-tres",
+  "parlamentar": "Vereador Três",
+  "voto": "Contra"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9001,
+  "documento_id": 1007,
+  "materia": "Projeto de Lei Ordinária 1/2025",
+  "vereador_id": "vereadora-quatro",
+  "parlamentar": "Vereadora Quatro",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9001,
+  "documento_id": 1007,
+  "materia": "Projeto de Lei Ordinária 1/2025",
+  "vereador_id": "vereador-cinco",
+  "parlamentar": "Vereador Cinco",
+  "voto": "Abstenção"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9002,
+  "documento_id": 1008,
+  "materia": "Projeto de Lei Ordinária 2/2025",
+  "vereador_id": "vereador-um",
+  "parlamentar": "Vereador Um",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9002,
+  "documento_id": 1008,
+  "materia": "Projeto de Lei Ordinária 2/2025",
+  "vereador_id": "vereadora-dois",
+  "parlamentar": "Vereadora Dois",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9002,
+  "documento_id": 1008,
+  "materia": "Projeto de Lei Ordinária 2/2025",
+  "vereador_id": "vereador-tres",
+  "parlamentar": "Vereador Três",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9002,
+  "documento_id": 1008,
+  "materia": "Projeto de Lei Ordinária 2/2025",
+  "vereador_id": "vereadora-quatro",
+  "parlamentar": "Vereadora Quatro",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 101,
+  "votacao_id": 9002,
+  "documento_id": 1008,
+  "materia": "Projeto de Lei Ordinária 2/2025",
+  "vereador_id": "vereador-cinco",
+  "parlamentar": "Vereador Cinco",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 103,
+  "votacao_id": 9003,
+  "documento_id": 1009,
+  "materia": "Projeto de Decreto Legislativo 1/2025",
+  "vereador_id": "vereador-um",
+  "parlamentar": "Vereador Um",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 103,
+  "votacao_id": 9003,
+  "documento_id": 1009,
+  "materia": "Projeto de Decreto Legislativo 1/2025",
+  "vereador_id": "vereadora-dois",
+  "parlamentar": "Vereadora Dois",
+  "voto": "Contra"
+ },
+ {
+  "sessao_id": 103,
+  "votacao_id": 9003,
+  "documento_id": 1009,
+  "materia": "Projeto de Decreto Legislativo 1/2025",
+  "vereador_id": "vereador-tres",
+  "parlamentar": "Vereador Três",
+  "voto": "Não Votou"
+ },
+ {
+  "sessao_id": 103,
+  "votacao_id": 9003,
+  "documento_id": 1009,
+  "materia": "Projeto de Decreto Legislativo 1/2025",
+  "vereador_id": "vereadora-quatro",
+  "parlamentar": "Vereadora Quatro",
+  "voto": "Favorável"
+ },
+ {
+  "sessao_id": 103,
+  "votacao_id": 9003,
+  "documento_id": 1009,
+  "materia": "Projeto de Decreto Legislativo 1/2025",
+  "vereador_id": "vereador-cinco",
+  "parlamentar": "Vereador Cinco",
+  "voto": "Favorável"
+ }
+]

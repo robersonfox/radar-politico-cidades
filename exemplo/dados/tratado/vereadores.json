@@ -1,0 +1,32 @@
+[
+ {
+  "id": "vereador-um",
+  "nome_parlamentar": "Vereador Um",
+  "partido": "PSD",
+  "url": "/vereadores/vereador-um"
+ },
+ {
+  "id": "vereadora-dois",
+  "nome_parlamentar": "Vereadora Dois",
+  "partido": "AVANTE",
+  "url": "/vereadores/vereadora-dois"
+ },
+ {
+  "id": "vereador-tres",
+  "nome_parlamentar": "Vereador Três",
+  "partido": "NOVO",
+  "url": "/vereadores/vereador-tres"
+ },
+ {
+  "id": "vereadora-quatro",
+  "nome_parlamentar": "Vereadora Quatro",
+  "partido": "PDT",
+  "url": "/vereadores/vereadora-quatro"
+ },
+ {
+  "id": "vereador-cinco",
+  "nome_parlamentar": "Vereador Cinco",
+  "partido": "MDB",
+  "url": "/vereadores/vereador-cinco"
+ }
+]
