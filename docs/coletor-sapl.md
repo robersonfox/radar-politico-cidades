@@ -1,6 +1,6 @@
 # Coletor SAPL
 
-`coletor/sapl.py` coleta, pela API JSON do SAPL (Interlegis), os dados de uma câmara e grava os arquivos de `dados/tratado/` no formato de [formato-dos-dados.md](formato-dos-dados.md). Só biblioteca padrão do Python 3.
+`coletor/sapl.py` coleta, pela API JSON do SAPL (Interlegis), os dados de uma câmara e grava os arquivos de `dados/tratado/` no formato de [formato-dos-dados.md](formato-dos-dados.md). Só biblioteca padrão do Python 3. Use este conector quando o site da câmara tem a API do SAPL; para sites da plataforma Sistema Legislativo, veja [coletor-sistema-legislativo.md](coletor-sistema-legislativo.md).
 
 ```
 python3 coletor/sapl.py --config /caminho/para/cidade.config.json [--anos 2026] [--limite 200]

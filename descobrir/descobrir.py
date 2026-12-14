@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL ou Sistema Legislativo) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,6 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -185,10 +186,17 @@ def api_sapl_responde(cliente, base):
     return isinstance(dados, list) or (isinstance(dados, dict) and "results" in dados)
 
 
+def usa_sistema_legislativo(html):
+    """True se links ou imagens da página apontam para o domínio da plataforma Sistema Legislativo."""
+    return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*sistemalegislativo\.com\.br', html))
+
+
 def identificar_plataforma(cliente, html, url_site):
     for base in candidatos_sapl(html, url_site):
         if api_sapl_responde(cliente, base):
             return {"plataforma": "SAPL", "sapl_url": base, "sinais": []}
+    if usa_sistema_legislativo(html):
+        return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sinais": []}
     return {"plataforma": "desconhecida", "sapl_url": None, "sinais": sinais(html, url_site)}
 
 
@@ -222,6 +230,8 @@ def bloco_config(resultado, site):
     camara = {"url_base": origem(site["url"])}
     if site["sapl_url"]:
         camara["sapl_url"] = site["sapl_url"]
+    if site["plataforma"] in PLATAFORMAS:
+        camara["plataforma"] = PLATAFORMAS[site["plataforma"]]
     return {"cidade": {"nome": resultado["municipio"]["nome"], "uf": resultado["uf"]}, "camara": camara}
 
 
@@ -238,13 +248,15 @@ def relatorio(resultado):
         linhas.append(f'  - {s["url"]}  [{s["titulo"]}]')
         if s["plataforma"] == "SAPL":
             linhas.append(f'    plataforma: SAPL  |  API: {s["sapl_url"]}/api/')
+        elif s["plataforma"] == "Sistema Legislativo":
+            linhas.append("    plataforma: Sistema Legislativo")
         else:
             linhas.append("    plataforma: desconhecida  |  sinais: " + "; ".join(s["sinais"]))
-    escolhido = next((s for s in resultado["sites"] if s["plataforma"] == "SAPL"), resultado["sites"][0])
+    escolhido = next((s for s in resultado["sites"] if s["plataforma"] in PLATAFORMAS), resultado["sites"][0])
     linhas += ["", "Campos para cidade.config.json (nada foi gravado):",
                json.dumps(bloco_config(resultado, escolhido), ensure_ascii=False, indent=2), "",
                "CONFIRME com a pessoa responsável se este é o site oficial da câmara antes de seguir."]
-    if escolhido["plataforma"] != "SAPL":
+    if escolhido["plataforma"] not in PLATAFORMAS:
         linhas.append("Plataforma sem conector pronto: veja o AGENTS.md (passo 4).")
     return "\n".join(linhas)
 

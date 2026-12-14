@@ -13,6 +13,7 @@ MUNICIPIOS = json.dumps([
     {"id": 9900003, "nome": "Vila Exemplar"},
 ])
 HTML_CAMARA = "<html><head><title>Câmara Municipal de Cidade Exemplo</title></head><body>Bem-vindo</body></html>"
+HTML_SL = HTML_CAMARA.replace("Bem-vindo", '<img src="https://camara-exemplo.ad.sistemalegislativo.com.br/slir/w65/foto.jpg">')
 HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
 
 
@@ -105,8 +106,20 @@ class Fluxo(unittest.TestCase):
         self.assertEqual(site["sapl_url"], "https://sapl.cidadeexemplo.xx.leg.br")
         bloco = d.bloco_config(res, site)
         self.assertEqual(bloco["camara"]["url_base"], "https://cidadeexemplo.mg.leg.br")
+        self.assertEqual(bloco["camara"]["plataforma"], "sapl")
         self.assertEqual(bloco["cidade"], {"nome": "Cidade Exemplo", "uf": "MG"})
         self.assertIn("CONFIRME", d.relatorio(res))
+
+    def test_sistema_legislativo_identificado_por_link_ou_imagem(self):
+        for html in (HTML_SL, HTML_CAMARA.replace("Bem-vindo", '<a href="https://exemplo.sistemalegislativo.com.br/x">x</a>')):
+            res = d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")
+            site = res["sites"][0]
+            self.assertEqual(site["plataforma"], "Sistema Legislativo")
+            bloco = d.bloco_config(res, site)
+            self.assertEqual(bloco["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "sistema_legislativo"})
+            texto = d.relatorio(res)
+            self.assertIn("plataforma: Sistema Legislativo", texto)
+            self.assertNotIn("sem conector", texto)
 
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
@@ -114,6 +127,7 @@ class Fluxo(unittest.TestCase):
         site = res["sites"][0]
         self.assertEqual(site["plataforma"], "desconhecida")
         self.assertNotIn("sapl_url", d.bloco_config(res, site)["camara"])
+        self.assertNotIn("plataforma", d.bloco_config(res, site)["camara"])
         self.assertIn("sinais", d.relatorio(res))
 
     def test_nenhum_candidato(self):
