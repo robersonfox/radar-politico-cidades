@@ -60,6 +60,21 @@ def interpretar_entrada(texto):
     return nome, uf
 
 
+def decodificar(bruto, tipo):
+    """Decodifica pelo charset do Content-Type ou do <meta>; sem declaração, UTF-8 e, se não for, latin-1."""
+    m = re.search(r"(?i)charset=([\w.:-]+)", tipo) or re.search(rb'(?i)<meta[^>]+charset=["\']?([\w.:-]+)', bruto[:4096])
+    if m:
+        nome = m.group(1)
+        try:
+            return bruto.decode(nome.decode("ascii") if isinstance(nome, bytes) else nome, errors="replace")
+        except LookupError:
+            pass
+    try:
+        return bruto.decode("utf-8")
+    except UnicodeDecodeError:
+        return bruto.decode("latin-1")
+
+
 class Cliente:
     """Faz uma requisição por vez, com pausa mínima entre elas."""
 
@@ -83,17 +98,22 @@ class Cliente:
                 status, final, tipo, bruto = e.code, url, "", b""
         finally:
             self.ultima = self.agora()
-        return status, final, bruto.decode("utf-8", errors="replace"), tipo
+        return status, final, decodificar(bruto, tipo), tipo
 
 
 def resolver_municipio(cliente, nome, uf):
     """Devolve {'codigo', 'nome'} ou levanta DescobrirErro listando opções."""
-    status, _, corpo, _ = cliente.buscar(IBGE_URL.format(uf=uf))
+    try:
+        status, _, corpo, _ = cliente.buscar(IBGE_URL.format(uf=uf))
+    except OSError:
+        raise DescobrirErro("Não foi possível acessar a API do IBGE. Tente de novo mais tarde.")
     if status != 200:
         raise DescobrirErro(f"A API do IBGE respondeu {status}.")
     try:
         municipios = json.loads(corpo)
     except ValueError:
+        raise DescobrirErro("Resposta inesperada da API do IBGE.")
+    if not isinstance(municipios, list):
         raise DescobrirErro("Resposta inesperada da API do IBGE.")
     alvo = normalizar(nome)
     exatos = [m for m in municipios if normalizar(m["nome"]) == alvo]
@@ -159,8 +179,11 @@ def origem(url):
 def candidatos_sapl(html, url_site):
     achados = []
     for href in re.findall(r'(?i)href=["\']([^"\']+)', html):
-        absoluto = urllib.parse.urljoin(url_site, href)
-        p = urllib.parse.urlparse(absoluto)
+        try:
+            absoluto = urllib.parse.urljoin(url_site, href)
+            p = urllib.parse.urlparse(absoluto)
+        except ValueError:
+            continue
         if p.scheme in ("http", "https") and p.netloc.lower().startswith("sapl."):
             achados.append(origem(absoluto))
     achados.append(origem(url_site))
@@ -210,8 +233,11 @@ def endereco_camara_sem_papel(html):
 def candidatos_sagl(html, url_site):
     achados = []
     for href in re.findall(r'(?i)href=["\']([^"\']+)', html):
-        absoluto = urllib.parse.urljoin(url_site, href)
-        p = urllib.parse.urlparse(absoluto)
+        try:
+            absoluto = urllib.parse.urljoin(url_site, href)
+            p = urllib.parse.urlparse(absoluto)
+        except ValueError:
+            continue
         if p.scheme in ("http", "https") and p.netloc.lower().startswith(("e-processo.", "sagl.")):
             achados.append(origem(absoluto))
     if re.search(r"sagl-(?:header|footer)-root", html):
@@ -281,6 +307,9 @@ def identificar_plataforma(cliente, html, url_site):
     csp = endereco_camara_sem_papel(html)
     if csp:
         return {"plataforma": "Câmara sem Papel", "sapl_url": None, "sagl_url": None, "camara_sem_papel_url": csp, "sinais": []}
+    for base in candidatos_sagl(html, url_site):
+        if api_sagl_responde(cliente, base):
+            return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
     if usa_agape_spl(html):
         return {"plataforma": "Ágape SPL", "sapl_url": None, "sagl_url": None, "sinais": []}
     if usa_exportacao_json(html):
@@ -294,9 +323,6 @@ def identificar_plataforma(cliente, html, url_site):
     suap = endereco_suap(html, url_site)
     if suap:
         return {"plataforma": "SUAP", "sapl_url": None, "sagl_url": None, "suap_url": suap, "sinais": []}
-    for base in candidatos_sagl(html, url_site):
-        if api_sagl_responde(cliente, base):
-            return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
     return {"plataforma": "desconhecida", "sapl_url": None, "sagl_url": None, "sinais": sinais(html, url_site)}
 
 
@@ -317,6 +343,8 @@ def descobrir(cliente, entrada, url=None):
     nome, uf = interpretar_entrada(entrada)
     municipio = resolver_municipio(cliente, nome, uf)
     sites, vistos = [], set()
+    if url and "://" not in url:
+        url = "https://" + url
     urls = [url] if url else gerar_candidatos(municipio["nome"], uf)
     for candidato in urls:
         site = examinar(cliente, candidato, municipio["nome"])
