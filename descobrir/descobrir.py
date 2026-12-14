@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo ou Câmara sem Papel) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS ou Câmara sem Papel) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "Câmara sem Papel": "camara_sem_papel"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -191,6 +191,11 @@ def usa_sistema_legislativo(html):
     return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*sistemalegislativo\.com\.br', html))
 
 
+def usa_splegis(html):
+    """True se links, imagens ou quadros da página apontam para um host da plataforma SPLEGIS."""
+    return bool(re.search(r'(?i)(?:href|src)=["\'](?:https?:)?//[^/"\']*splegis[^/"\']*', html))
+
+
 def endereco_camara_sem_papel(html):
     """Origem do host `*camarasempapel.*` citado em links ou imagens da página, ou None."""
     m = re.search(r'(?i)(?:href|src)=["\'](https?://[^"\'/\s]*camarasempapel\.[^"\'/\s]+)', html)
@@ -203,6 +208,8 @@ def identificar_plataforma(cliente, html, url_site):
             return {"plataforma": "SAPL", "sapl_url": base, "sinais": []}
     if usa_sistema_legislativo(html):
         return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sinais": []}
+    if usa_splegis(html):
+        return {"plataforma": "SPLEGIS", "sapl_url": None, "sinais": []}
     csp = endereco_camara_sem_papel(html)
     if csp:
         return {"plataforma": "Câmara sem Papel", "sapl_url": None, "camara_sem_papel_url": csp, "sinais": []}
@@ -261,6 +268,8 @@ def relatorio(resultado):
             linhas.append(f'    plataforma: SAPL  |  API: {s["sapl_url"]}/api/')
         elif s["plataforma"] == "Sistema Legislativo":
             linhas.append("    plataforma: Sistema Legislativo")
+        elif s["plataforma"] == "SPLEGIS":
+            linhas.append("    plataforma: SPLEGIS")
         elif s["plataforma"] == "Câmara sem Papel":
             linhas.append(f'    plataforma: Câmara sem Papel  |  API: {s["camara_sem_papel_url"]}/api/')
         else:
