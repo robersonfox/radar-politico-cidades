@@ -22,7 +22,7 @@ Antes de começar: conta no The Hakon com a chave (nsec) guardada em lugar segur
 2. **Descobrir.** O agente roda `python3 descobrir/descobrir.py "Cidade UF"`, que acha o código IBGE e o site da câmara e identifica a plataforma. Você confirma que o site é o oficial.
 3. **Configuração.** O agente cria o `cidade.config.json` numa pasta fora deste repositório, com o nome da cidade, o endereço do perfil, a chave pública (nunca a privada) e os anos. Dados reais da cidade nunca entram neste repositório.
 4. **Coleta.** O agente usa o conector da plataforma ([SAPL](docs/coletor-sapl.md) ou [Sistema Legislativo](docs/coletor-sistema-legislativo.md)). Se for outra plataforma, falta conector: ele avisa e propõe criar um que siga [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md). A coleta completa leva horas por causa da pausa entre as requisições; para testar, use a amostra (`--anos`, `--limite`), e as páginas avisam que são parciais.
-5. **Geração.** `bash wiki/roda.sh` gera as páginas da wiki e os artigos e roda o verificador. O agente confere os totais contra o site da câmara.
+5. **Geração.** `bash wiki/roda.sh` gera as páginas da wiki e os artigos e roda o verificador. O agente confere os totais contra o site da câmara. As skills de `skills/` (como a `atividade`, com proposições por mês) entram sozinhas; veja [`docs/skills.md`](docs/skills.md).
 6. **Revisão.** Leia uma amostra das páginas: sem nota, ranking nem adjetivos. Confira sempre com a fonte oficial.
 7. **Plano.** `node publicar/tudo.mjs --config <caminho do config>` sem `--publicar` mostra quantas páginas e artigos vão subir e para quais relays. Nada é assinado nem enviado.
 8. **Publicação, feita por você.** O agente para aqui. No seu terminal, rode o mesmo comando com `--publicar` e digite a chave no prompt oculto, ou assine por NIP-46 (`--assinador bunker` ou `nostrconnect`). Depois digite `publicar` para confirmar. Veja [`docs/publicacao.md`](docs/publicacao.md).
@@ -40,6 +40,7 @@ bash wiki/roda.sh --exemplo                                   # gera wiki e arti
 node publicar/tudo.mjs --config cidade.config.exemplo.json    # só valida e mostra o plano; não envia nada
 npm test                                                      # testes da publicação
 python3 -m unittest discover -s wiki/teste                    # testes dos geradores
+python3 -m unittest discover -s skills/atividade/teste        # testes da skill atividade
 ```
 
 Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`, preencha, coloque os dados em `dados/tratado` no formato de [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md) e leia [`docs/publicacao.md`](docs/publicacao.md).
@@ -60,6 +61,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 - [`docs/coletor-sapl.md`](docs/coletor-sapl.md) e [`docs/coletor-sistema-legislativo.md`](docs/coletor-sistema-legislativo.md): conectores de coleta (SAPL e Sistema Legislativo; o segundo foi validado em uma câmara).
 - [`docs/cidade-config.md`](docs/cidade-config.md): campos da configuração.
 - [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md): formato dos dados que os geradores leem.
+- [`docs/skills.md`](docs/skills.md): skills (extensões que acrescentam blocos às páginas, como o gráfico de proposições).
 - [`docs/estrutura-da-wiki.md`](docs/estrutura-da-wiki.md): páginas e hierarquia da wiki.
 - [`docs/publicacao.md`](docs/publicacao.md): publicar no The Hakon.
 
