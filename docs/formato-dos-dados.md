@@ -127,7 +127,7 @@ Só existe se a câmara publica o voto com o nome do vereador. Nunca deduza voto
 
 ## `cobertura.json` (opcional)
 
-Gravado pelos coletores (SAPL e Sistema Legislativo; este grava só `materias` e `sessoes` em `limites`). Diz se os dados são uma amostra: `{"anos_coletados": [2026], "amostra": true, "limites": {"materias": 200, "sessoes": 15, "normas": 30}}`. Com `amostra` verdadeiro, as páginas e os artigos usam `anos_coletados` nos textos de cobertura e avisam que a coleta é parcial. Sem o arquivo, os dados são tratados como completos e os anos vêm do config.
+Gravado pelos coletores (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL, Ágape SPL, Exportação JSON, Rails com votações em CSV e HTML paginado; o Sistema Legislativo, o SPLEGIS, a Câmara sem Papel, o Ágape SPL, a Exportação JSON e o HTML paginado gravam só `materias` e `sessoes` em `limites`, e o Rails com votações em CSV só `proposicoes` e `sessoes`). Diz se os dados são uma amostra: `{"anos_coletados": [2026], "amostra": true, "limites": {"materias": 200, "sessoes": 15, "normas": 30}}`. Com `amostra` verdadeiro, as páginas e os artigos usam `anos_coletados` nos textos de cobertura e avisam que a coleta é parcial. Sem o arquivo, os dados são tratados como completos e os anos vêm do config.
 
 ## O que pode ficar específico demais para um modelo único
 
