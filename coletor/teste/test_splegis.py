@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import splegis  # noqa: E402
@@ -190,6 +191,27 @@ class ClienteTeste(unittest.TestCase):
             self.assertIsNone(c.get(u, aceitar_ausente=True))
             self.assertEqual(len(f.pedidos), 1)
 
+    def test_404_nao_persiste_entre_execucoes(self):
+        with tempfile.TemporaryDirectory() as d:
+            u = "https://x.invalid/dia.xml"
+            Falso({}, {u: 404}).cliente(d).get(u, aceitar_ausente=True)
+            f = Falso({u: "<Presencas/>"})
+            self.assertEqual(f.cliente(d).get(u, aceitar_ausente=True), "<Presencas/>")
+            self.assertEqual(len(f.pedidos), 1)
+
+    def test_resposta_em_latin1_e_decodificada(self):
+        class Resp:
+            def read(self):
+                return "<Votacao Nome='Sessão'/>".encode("latin-1")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        with mock.patch("urllib.request.urlopen", return_value=Resp()):
+            self.assertEqual(splegis.Cliente._abrir("https://x.invalid/a.xml"), "<Votacao Nome='Sessão'/>")
+
     def test_erro_http_nao_e_contornado(self):
         with tempfile.TemporaryDirectory() as d:
             for codigo in (403, 404, 429, 500):
@@ -226,6 +248,13 @@ class ColetaTeste(unittest.TestCase):
         self.assertEqual([(v["id"], v["nome_parlamentar"], v["partido"]) for v in saida["vereadores"]],
                          [("parlamentar-1", "VEREADOR UM", "AAA"), ("parlamentar-2", "VEREADORA DOIS", "BBB")])
         self.assertTrue(all(set(v) == {"id", "nome_parlamentar", "partido", "url"} for v in saida["vereadores"]))
+
+    def test_mandato_com_fim_nulo_e_vigente(self):
+        dados = respostas()
+        vereadores = [dict(v, mandatos=[{"inicio": "2025-01-01T00:00:00", "fim": None}]) for v in VEREADORES]
+        dados[f"{WS}/VereadoresCMSPJSON"] = json.dumps(vereadores)
+        _, saida, _ = self.tratar(falso=Falso(dados))
+        self.assertEqual([v["id"] for v in saida["vereadores"]], ["parlamentar-1", "parlamentar-2"])
 
     def test_sem_presenca_usa_mandato_vigente(self):
         r = respostas()
