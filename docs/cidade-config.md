@@ -21,9 +21,13 @@ A chave privada (nsec) nunca entra neste arquivo: só a chave pública (`pubkey`
 | `camara.url_base` | sim | Endereço do site da câmara, sem barra final. Todo link da wiki deve ser deste domínio |
 | `camara.legislatura` | sim | Texto da legislatura. Ex.: `2025-2028` |
 | `camara.inicio_legislatura` | não | Data de início (`AAAA-MM-DD`) |
-| `camara.sapl_url` | não | Endereço do SAPL da câmara (sem `/api`), usado só pelo coletor `coletor/sapl.py`. Ex.: `https://sapl.exemplo.invalid`. O coletor `coletor/sistema_legislativo.py` não usa este campo: lê o site em `camara.url_base` |
+| `camara.sapl_url` | não | Endereço do SAPL da câmara (sem `/api`), usado só pelo coletor `coletor/sapl.py`. Ex.: `https://sapl.exemplo.invalid`. Os coletores `coletor/sistema_legislativo.py`, `coletor/splegis.py`, `coletor/camara_sem_papel.py`, `coletor/sagl.py`, `coletor/agape_spl.py`, `coletor/exportacao_json.py` e `coletor/rails_votacoes.py` não usam este campo |
+| `camara.splegis_ws_url` | não | Endereço do `.asmx` do web service SPLEGIS, sem barra final. Ex.: `https://splegis.exemplo.invalid/ws/ws2.asmx`. Obrigatório só para `coletor/splegis.py` |
+| `camara.splegis_dados_url` | não | Pasta dos arquivos XML estáticos de presenças e votações do SPLEGIS. Ex.: `https://dados.exemplo.invalid/pasta`. Usado só por `coletor/splegis.py`; sem ele, sessões, presenças, pauta e votos ficam vazios |
+| `camara.camara_sem_papel_url` | não | Endereço do portal "Câmara sem Papel" da câmara (sem `/api`), usado só pelo coletor `coletor/camara_sem_papel.py`. Ex.: `https://spl.exemplo.invalid`. Costuma ser diferente de `camara.url_base` |
+| `camara.sagl_url` | não | Endereço do portal SAGL que serve a API de dados abertos, usado só pelo coletor `coletor/sagl.py`. Se faltar, vale `camara.url_base`. Use o mesmo endereço em `url_base`, para que os links passem no verificador |
 | `camara.url_votacoes` | não | Endereço do subdomínio de votos nominais, usado só pelo coletor `coletor/rails_votacoes.py`. Sem ele, usa `votacoes.` mais o domínio de `camara.url_base` (sem `www.`) |
-| `camara.plataforma` | não | `sapl`, `sistema_legislativo` ou `rails_votacoes`: conector indicado pelo `descobrir`. Só informativo; os coletores não dependem dele |
+| `camara.plataforma` | não | `sapl`, `sistema_legislativo`, `splegis`, `camara_sem_papel`, `sagl`, `agape_spl`, `exportacao_json` ou `rails_votacoes`: conector indicado pelo `descobrir`. Só informativo; os coletores não dependem dele |
 | `camara.url_vereadores`, `url_sessoes`, `url_comissoes`, `url_documentos` | não | Páginas de lista no site da câmara, usadas nos links de "Fonte". Se faltarem, vale `url_base` |
 | `perfil.handle` | sim | Identificador do perfil no The Hakon, sem `@` |
 | `perfil.pubkey` | sim | Chave pública hexadecimal (64 caracteres) |
