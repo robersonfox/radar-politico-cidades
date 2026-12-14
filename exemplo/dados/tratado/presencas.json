@@ -1,0 +1,128 @@
+[
+ {
+  "sessao_id": 101,
+  "vereador_id": "vereador-um",
+  "nome_completo": "Vereador Um",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 101,
+  "vereador_id": "vereadora-dois",
+  "nome_completo": "Vereadora Dois",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 101,
+  "vereador_id": "vereador-tres",
+  "nome_completo": "Vereador Três",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 101,
+  "vereador_id": "vereadora-quatro",
+  "nome_completo": "Vereadora Quatro",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 101,
+  "vereador_id": "vereador-cinco",
+  "nome_completo": "Vereador Cinco",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 102,
+  "vereador_id": "vereador-um",
+  "nome_completo": "Vereador Um",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 102,
+  "vereador_id": "vereadora-dois",
+  "nome_completo": "Vereadora Dois",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 102,
+  "vereador_id": "vereador-tres",
+  "nome_completo": "Vereador Três",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 102,
+  "vereador_id": "vereadora-quatro",
+  "nome_completo": "Vereadora Quatro",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 102,
+  "vereador_id": "vereador-cinco",
+  "nome_completo": "Vereador Cinco",
+  "situacao": "Ausência justificada"
+ },
+ {
+  "sessao_id": 103,
+  "vereador_id": "vereador-um",
+  "nome_completo": "Vereador Um",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 103,
+  "vereador_id": "vereadora-dois",
+  "nome_completo": "Vereadora Dois",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 103,
+  "vereador_id": "vereador-tres",
+  "nome_completo": "Vereador Três",
+  "situacao": "Ausente"
+ },
+ {
+  "sessao_id": 103,
+  "vereador_id": "vereadora-quatro",
+  "nome_completo": "Vereadora Quatro",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 103,
+  "vereador_id": "vereador-cinco",
+  "nome_completo": "Vereador Cinco",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 104,
+  "vereador_id": "vereador-um",
+  "nome_completo": "Vereador Um",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 104,
+  "vereador_id": "vereadora-dois",
+  "nome_completo": "Vereadora Dois",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 104,
+  "vereador_id": "vereador-tres",
+  "nome_completo": "Vereador Três",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 105,
+  "vereador_id": "vereadora-quatro",
+  "nome_completo": "Vereadora Quatro",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 105,
+  "vereador_id": "vereador-cinco",
+  "nome_completo": "Vereador Cinco",
+  "situacao": "Presente"
+ },
+ {
+  "sessao_id": 105,
+  "vereador_id": "vereador-um",
+  "nome_completo": "Vereador Um",
+  "situacao": "Presente"
+ }
+]

@@ -5,3 +5,5 @@ node_modules/
 __pycache__/
 *.log
 .env*
+!exemplo/cidade.config.json
+!exemplo/dados/

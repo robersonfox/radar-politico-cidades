@@ -1,0 +1,38 @@
+{
+  "cidade": {
+    "nome": "Cidade Exemplo",
+    "uf": "XX",
+    "slug": "cidade-exemplo"
+  },
+  "camara": {
+    "nome": "Câmara Municipal de Cidade Exemplo",
+    "url_base": "https://camara.exemplo.invalid",
+    "url_vereadores": "https://camara.exemplo.invalid/vereadores",
+    "url_sessoes": "https://camara.exemplo.invalid/sessoes",
+    "url_comissoes": "https://camara.exemplo.invalid/comissoes",
+    "url_documentos": "https://camara.exemplo.invalid/documentos",
+    "legislatura": "2025-2028",
+    "inicio_legislatura": "2025-01-01"
+  },
+  "perfil": {
+    "handle": "cidade-exemplo-em-dados",
+    "pubkey": "0000000000000000000000000000000000000000000000000000000000000000",
+    "nome_exibicao": "Cidade Exemplo em Dados",
+    "sobre": "Dados públicos da Câmara Municipal de Cidade Exemplo, com link da fonte oficial em cada página. Projeto independente e não oficial.",
+    "imagem": "https://exemplo.invalid/imagem.png",
+    "banner": "https://exemplo.invalid/banner.png",
+    "website": "https://exemplo.invalid"
+  },
+  "relays": [
+    "wss://relay.exemplo.invalid"
+  ],
+  "thehakon": {
+    "base_url": "https://thehakon.com"
+  },
+  "textos": {
+    "aviso_independente": "Este projeto é independente e não é oficial. Não tem ligação com a Câmara Municipal nem com a Prefeitura de Cidade Exemplo.",
+    "titulo_executivo": "Prefeito"
+  },
+  "data_coleta": "2026-03-01",
+  "anos": [2025, 2026]
+}
