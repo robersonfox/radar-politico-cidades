@@ -15,8 +15,8 @@ Maiúsculas, minúsculas e acentos não importam; a UF é a sigla.
 1. Consulta a API de localidades do IBGE e compara os nomes sem acento. Se o nome for ambíguo ou só houver nomes parecidos, lista as opções e para.
 2. Monta endereços candidatos com padrões comuns (`<slug>.<uf>.leg.br`, `www.` do mesmo, `camara<slug>.<uf>.gov.br`, `<slug>.cam.<uf>.gov.br`, `camaramunicipal<slug>.<uf>.gov.br`, `sapl.<slug>.<uf>.leg.br`) e testa um por vez, com pausa de 2 segundos.
 3. Aceita só o site cujo título ou texto contém "Câmara Municipal" e o nome do município.
-4. Identifica a plataforma: SAPL (quando `/api/parlamentares/legislatura/` responde JSON), Sistema Legislativo (quando a página tem links ou imagens em `*.sistemalegislativo.com.br`; imprime `plataforma: Sistema Legislativo`) ou "desconhecida", listando os sinais encontrados.
-5. Imprime o relatório e um bloco JSON com os campos que iriam para `cidade.config.json`. Quando a plataforma é reconhecida, o bloco traz o campo opcional `camara.plataforma` (`"sapl"` ou `"sistema_legislativo"`), que indica o conector a usar: [coletor-sapl.md](coletor-sapl.md) ou [coletor-sistema-legislativo.md](coletor-sistema-legislativo.md).
+4. Identifica a plataforma: SAPL (quando `/api/parlamentares/legislatura/` responde JSON), Sistema Legislativo (quando a página tem links ou imagens em `*.sistemalegislativo.com.br`; imprime `plataforma: Sistema Legislativo`), Rails com votações em CSV (quando a página liga `/sessoes_plenarias` e um subdomínio `votacoes.*`) ou "desconhecida", listando os sinais encontrados.
+5. Imprime o relatório e um bloco JSON com os campos que iriam para `cidade.config.json`. Quando a plataforma é reconhecida, o bloco traz o campo opcional `camara.plataforma` (`"sapl"`, `"sistema_legislativo"` ou `"rails_votacoes"`), que indica o conector a usar: [coletor-sapl.md](coletor-sapl.md), [coletor-sistema-legislativo.md](coletor-sistema-legislativo.md) ou [coletor-rails-votacoes.md](coletor-rails-votacoes.md).
 
 Com `--url`, o passo 2 é pulado: o endereço informado é só verificado e identificado.
 

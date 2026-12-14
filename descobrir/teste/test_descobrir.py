@@ -14,6 +14,7 @@ MUNICIPIOS = json.dumps([
 ])
 HTML_CAMARA = "<html><head><title>Câmara Municipal de Cidade Exemplo</title></head><body>Bem-vindo</body></html>"
 HTML_SL = HTML_CAMARA.replace("Bem-vindo", '<img src="https://camara-exemplo.ad.sistemalegislativo.com.br/slir/w65/foto.jpg">')
+HTML_RAILS = HTML_CAMARA.replace("Bem-vindo", '<a href="/sessoes_plenarias">Sessões</a><a href="https://votacoes.cidadeexemplo.xx.leg.br">Votações</a>')
 HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
 
 
@@ -120,6 +121,18 @@ class Fluxo(unittest.TestCase):
             texto = d.relatorio(res)
             self.assertIn("plataforma: Sistema Legislativo", texto)
             self.assertNotIn("sem conector", texto)
+
+    def test_rails_votacoes_identificado_por_sessoes_e_subdominio_de_votacoes(self):
+        res = d.descobrir(Falso(self.respostas(HTML_RAILS)), "Cidade Exemplo/MG")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "Rails com votações em CSV")
+        self.assertEqual(d.bloco_config(res, site)["camara"]["plataforma"], "rails_votacoes")
+        self.assertIn("plataforma: Rails com votações em CSV", d.relatorio(res))
+
+    def test_so_um_dos_sinais_do_rails_nao_basta(self):
+        for html in (HTML_CAMARA.replace("Bem-vindo", '<a href="/sessoes_plenarias">x</a>'),
+                     HTML_CAMARA.replace("Bem-vindo", '<a href="https://votacoes.cidadeexemplo.xx.leg.br">x</a>')):
+            self.assertEqual(d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")["sites"][0]["plataforma"], "desconhecida")
 
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
