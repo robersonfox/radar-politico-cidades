@@ -121,6 +121,16 @@ class Fluxo(unittest.TestCase):
             self.assertIn("plataforma: Sistema Legislativo", texto)
             self.assertNotIn("sem conector", texto)
 
+    def test_solucoes_publicas_identificado_pelo_link_do_rodape(self):
+        html = HTML_CAMARA.replace("Bem-vindo", 'A plataforma de gerenciamento deste site é fornecida por <a href="http://www.solucoespublicas.com">www.solucoespublicas.com</a>')
+        res = d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "Soluções Públicas")
+        self.assertEqual(d.bloco_config(res, site)["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "solucoes_publicas"})
+        texto = d.relatorio(res)
+        self.assertIn("plataforma: Soluções Públicas", texto)
+        self.assertNotIn("sem conector", texto)
+
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
         res = d.descobrir(c, "Cidade Exemplo MG")
