@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL ou Sistema Legislativo) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo ou Exportação JSON) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "Exportação JSON": "exportacao_json"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -191,12 +191,20 @@ def usa_sistema_legislativo(html):
     return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*sistemalegislativo\.com\.br', html))
 
 
+def usa_exportacao_json(html):
+    """True se a página liga as listas de projetos de lei e de sessões no padrão dos portais com exportação pública."""
+    return bool(re.search(r'(?i)href=["\'][^"\']*/legislacao/projetos-de-lei["\'/?]', html)
+                and re.search(r'(?i)href=["\'][^"\']*/legislativo/sessoes/pautas["\'/?]', html))
+
+
 def identificar_plataforma(cliente, html, url_site):
     for base in candidatos_sapl(html, url_site):
         if api_sapl_responde(cliente, base):
             return {"plataforma": "SAPL", "sapl_url": base, "sinais": []}
     if usa_sistema_legislativo(html):
         return {"plataforma": "Sistema Legislativo", "sapl_url": None, "sinais": []}
+    if usa_exportacao_json(html):
+        return {"plataforma": "Exportação JSON", "sapl_url": None, "sinais": []}
     return {"plataforma": "desconhecida", "sapl_url": None, "sinais": sinais(html, url_site)}
 
 
@@ -250,6 +258,8 @@ def relatorio(resultado):
             linhas.append(f'    plataforma: SAPL  |  API: {s["sapl_url"]}/api/')
         elif s["plataforma"] == "Sistema Legislativo":
             linhas.append("    plataforma: Sistema Legislativo")
+        elif s["plataforma"] == "Exportação JSON":
+            linhas.append("    plataforma: Exportação JSON")
         else:
             linhas.append("    plataforma: desconhecida  |  sinais: " + "; ".join(s["sinais"]))
     escolhido = next((s for s in resultado["sites"] if s["plataforma"] in PLATAFORMAS), resultado["sites"][0])

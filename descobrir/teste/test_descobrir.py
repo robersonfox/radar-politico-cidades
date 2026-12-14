@@ -14,6 +14,8 @@ MUNICIPIOS = json.dumps([
 ])
 HTML_CAMARA = "<html><head><title>Câmara Municipal de Cidade Exemplo</title></head><body>Bem-vindo</body></html>"
 HTML_SL = HTML_CAMARA.replace("Bem-vindo", '<img src="https://camara-exemplo.ad.sistemalegislativo.com.br/slir/w65/foto.jpg">')
+HTML_EXPORTACAO = HTML_CAMARA.replace("Bem-vindo", '<a href="https://cidadeexemplo.mg.leg.br/legislacao/projetos-de-lei">PL</a>'
+                                      '<a href="https://cidadeexemplo.mg.leg.br/legislativo/sessoes/pautas">Pautas</a>')
 HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
 
 
@@ -120,6 +122,16 @@ class Fluxo(unittest.TestCase):
             texto = d.relatorio(res)
             self.assertIn("plataforma: Sistema Legislativo", texto)
             self.assertNotIn("sem conector", texto)
+
+    def test_exportacao_json_identificada_pelos_dois_enderecos_da_plataforma(self):
+        res = d.descobrir(Falso(self.respostas(HTML_EXPORTACAO)), "Cidade Exemplo/MG")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "Exportação JSON")
+        self.assertEqual(d.bloco_config(res, site)["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "exportacao_json"})
+        self.assertIn("plataforma: Exportação JSON", d.relatorio(res))
+        so_um = HTML_CAMARA.replace("Bem-vindo", '<a href="/legislacao/projetos-de-lei">PL</a>')
+        res = d.descobrir(Falso(self.respostas(so_um)), "Cidade Exemplo/MG")
+        self.assertEqual(res["sites"][0]["plataforma"], "desconhecida")
 
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
