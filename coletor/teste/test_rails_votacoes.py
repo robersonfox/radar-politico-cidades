@@ -158,6 +158,14 @@ class ParsersTeste(unittest.TestCase):
     def test_id_da_votacao_e_estavel(self):
         self.assertEqual(rv.id_votacao({"data": "2026-03-02", "inicio": "16:30:24"}), 20260302163024)
 
+    def test_votacoes_do_mesmo_dia_sem_horario_tem_ids_distintos(self):
+        csv_ = ('Vereador,Partido,"Projeto: PLL 001/26 - PROC. 0010/26 - Data de votação: 02/03/2026 - Resultado: Rejeitado",'
+                '"Projeto: PLE 002/26 - PROC. 0020/26 - Data de votação: 02/03/2026 - Resultado: Aprovado"\n'
+                "Vereador Um,AAA,Sim,Não\n")
+        ids = [rv.id_votacao(v) for v in rv.parse_votacoes_csv(csv_)]
+        self.assertEqual(len(ids), 2)
+        self.assertEqual(len(set(ids)), 2)
+
     def test_votacoes_base_derivada_ou_do_config(self):
         self.assertEqual(rv.votacoes_base({"camara": {"url_base": "https://www.camara.exemplo.invalid"}}), VOTOS)
         self.assertEqual(rv.votacoes_base({"camara": {"url_base": BASE, "url_votacoes": "https://v.exemplo.invalid/"}}), "https://v.exemplo.invalid")
@@ -196,6 +204,21 @@ class ColetaTeste(unittest.TestCase):
         self.assertEqual(pautas[(20, 3)]["autores_vereadores_ids"], "vereador-um;vereadora-dois;vereador-tres")
         self.assertIsNone(pautas[(20, 4)]["resultado"])
         self.assertIsNone(pautas[(30, 1)]["votacao_id"])
+
+    def test_url_de_sessao_com_texto_apos_o_numero_ou_sem_numero(self):
+        cli = Falso()
+        cli.paginas[BASE + "/sessoes_plenarias"] = lista_sessoes([
+            ("/sessoes_plenarias/20", "2ª Sessão Ordinária", "02/03/2026", "14:00 / 14:10"),
+            ("/sessoes_plenarias/31-sessao-ordinaria", "3ª Sessão Ordinária", "04/03/2026", "14:00"),
+            ("/sessoes_plenarias/sessao-solene", "4ª Sessão Solene", "05/03/2026", "14:00")])
+        cli.paginas[BASE + "/sessoes_plenarias/31-sessao-ordinaria"] = sessao("3ª Sessão Ordinária", "04/03/2026", "14:00", "")
+        cli.paginas[BASE + "/sessoes_plenarias/sessao-solene"] = sessao("4ª Sessão Solene", "05/03/2026", "14:00", "")
+        col = self.coletar(cli)
+        ids = [s["id"] for s in col.r_sessoes]
+        self.assertIn(20, ids)
+        self.assertIn(31, ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(any("sessao-solene" in a for a in col.avisos))
 
     def test_sessao_que_a_paginacao_nao_trouxe_vem_do_filtro_por_data(self):
         col = self.coletar()

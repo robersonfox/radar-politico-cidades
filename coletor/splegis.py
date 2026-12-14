@@ -55,20 +55,25 @@ class Cliente:
         self.requisicoes = 0
         self.do_cache = 0
         self._ultima = None
+        self.ausentes = set()
         os.makedirs(pasta_bruto, exist_ok=True)
 
     @staticmethod
     def _abrir(url):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json, application/xml, text/html"})
         with urllib.request.urlopen(req, timeout=120) as r:
-            return r.read().decode("utf-8-sig")
+            dados = r.read()
+        try:
+            return dados.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return dados.decode("latin-1")
 
     def _arquivo(self, url):
         return os.path.join(self.pasta, hashlib.sha1(url.encode()).hexdigest()[:16])
 
     def get(self, url, aceitar_ausente=False):
         arq = self._arquivo(url)
-        if os.path.isfile(arq + ".ausente"):
+        if arq in self.ausentes or (self.somente_cache and os.path.isfile(arq + ".ausente")):
             self.do_cache += 1
             return None
         if os.path.isfile(arq):
@@ -88,6 +93,7 @@ class Cliente:
             corpo = self.abrir(url)
         except urllib.error.HTTPError as e:
             if aceitar_ausente and e.code in (404, 410):
+                self.ausentes.add(arq)
                 open(arq + ".ausente", "w").close()
                 return None
             raise ColetaErro(f"HTTP {e.code} em {url}")
@@ -284,7 +290,7 @@ class Coleta:
     def vereadores(self):
         coleta = self.coleta
         candidatos = [x for x in self.vereadores_json
-                      if any(m["inicio"][:10] <= coleta <= m["fim"][:10] for m in x.get("mandatos", []))]
+                      if any(m["inicio"][:10] <= coleta <= (m["fim"] or "9999-12-31")[:10] for m in x.get("mandatos", []))]
         em_sessao = {int(p["id"]) for d in self.dias for p in d["presencas"] if p["id"]}
         if em_sessao:
             candidatos = [x for x in candidatos if x["chave"] in em_sessao]

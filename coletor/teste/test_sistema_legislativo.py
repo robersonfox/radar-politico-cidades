@@ -258,6 +258,17 @@ class ColetaTeste(unittest.TestCase):
         self.assertEqual(p["Lei Ordinária Nº 9/2026"]["autores"][0]["categoria"], "mesa_diretora")
         self.assertEqual((p["007/2026"]["grupo"], p["007/2026"]["numero"]), ("outro", 7))
 
+    def test_materia_repetida_entre_paginas_e_gravada_uma_vez(self):
+        def it(n):
+            return (f"/documento/indicacao-no-{n}-2026-{100 + n}", f"Indicação Nº {n}/2026", "10/02/2026", "Protocolado", "Vereador Um", f"Ementa {n}.")
+        paginas = dict(PAGINAS)
+        url = lista_url("indicacao-1", "legislativo-1", 2026)
+        paginas[url] = lista(4, [it(4), it(3)])
+        paginas[url + "/page:2"] = lista(4, [it(3), it(2)])
+        col = sl.Coleta(Falso(paginas), CFG, [2026], 100, 100)
+        ids = [x["id"] for x in col.tratar()["proposicoes"] if x["grupo"] == "indicacao"]
+        self.assertEqual(sorted(ids), sorted(set(ids)))
+
     def test_ofico_nao_e_coletado(self):
         self.assertFalse([u for u in self.cli.pedidos if "oficio" in u])
 

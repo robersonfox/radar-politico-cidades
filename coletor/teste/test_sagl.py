@@ -249,6 +249,11 @@ class SessoesTeste(unittest.TestCase):
         self.assertEqual(self.s["pautas"][0]["autores_vereadores_ids"], "vereador-10")
         self.assertEqual(pl["documento_url"], f"{BASE}/consultas/materia/materia_mostrar_proc?cod_materia=101")
 
+    def test_item_sem_materia_e_sem_link_fica_sem_documento_url(self):
+        col, _ = coleta()
+        linha = col.pauta(7, "apresentacao", {"num_ordem": 1, "enunciado": "Leitura de correspondências", "autores": []})
+        self.assertIsNone(linha["documento_url"])
+
     def test_limite_de_sessoes_fica_com_as_mais_recentes_e_marca_amostra(self):
         col, s = coleta(limite_sessoes=1)
         self.assertEqual([x["id"] for x in s["sessoes"] if x["categoria"] == "plenaria"], [7])

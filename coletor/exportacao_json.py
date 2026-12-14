@@ -62,7 +62,11 @@ class Cliente:
     def _abrir(url):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
         with urllib.request.urlopen(req, timeout=60) as r:
-            return r.read().decode("utf-8-sig")
+            dados = r.read()
+        try:
+            return dados.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return dados.decode("latin-1")
 
     def _arquivo(self, path, consulta):
         h = hashlib.sha1(f"{path}?{consulta}".encode()).hexdigest()[:10]

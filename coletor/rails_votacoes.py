@@ -252,14 +252,17 @@ def parse_votacoes_csv(conteudo):
         for l in linhas[1:]:
             if len(l) > col and l[0].strip() and l[col].strip() and norm(l[col]).lower() not in SEM_VOTO:
                 votos.append({"parlamentar": l[0].strip(), "voto": l[col].strip()})
-        saida.append({"titulo": titulo, "data": data_br(d.group(1)), "inicio": ini.group(1) if ini else None,
+        saida.append({"titulo": titulo, "data": data_br(d.group(1)), "inicio": ini.group(1) if ini else None, "coluna": col,
                       "resultado": res.group(1).strip() if res else None, "processo": proc.group(1) if proc else None,
                       "processo_id": processo_id(link.group(1)) if link else None, "votos": votos})
     return saida
 
 
 def id_votacao(v):
-    hora = re.sub(r"\D", "", v["inicio"] or "").ljust(6, "0")[:6]
+    if not v["inicio"] and v.get("coluna") is not None:
+        hora = str(v["coluna"]).zfill(6)
+    else:
+        hora = re.sub(r"\D", "", v["inicio"] or "").ljust(6, "0")[:6]
     return int(v["data"].replace("-", "") + hora)
 
 
@@ -360,11 +363,15 @@ class Coleta:
         self.avisos.append("presença e comissões: a plataforma não publica nas páginas coletadas; presencas.json e comissoes.json ficam vazios")
 
     def sessao(self, item):
+        achado = re.search(r"/sessoes_plenarias/(\d+)", item["url"])
+        if achado is None:
+            self.avisos.append(f"sessão {item['titulo']}: endereço sem número de sessão ({item['url']}); ignorada")
+            return
         html = self.tentar(urllib.parse.urljoin(self.base + "/", item["url"].lstrip("/")), f"sessão {item['titulo']}")
         if html is None:
             return
         d = parse_sessao(html)
-        sid = int(re.search(r"(\d+)/?$", item["url"]).group(1))
+        sid = int(achado.group(1))
         data = d["data"] or item["data"]
         self.r_sessoes.append({"id": sid, "url": item["url"], "titulo": d["titulo"] or item["titulo"], "data": data,
                                "hora": d["hora"] or item["hora"], "tipo": tipo_da_sessao(d["titulo"] or item["titulo"]),

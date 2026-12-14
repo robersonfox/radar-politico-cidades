@@ -579,12 +579,17 @@ class Coleta:
                 if falta <= 0:
                     break
                 itens, total = self.itens_do_tipo(tipo, ano, falta)
-                unicos = [i for i in itens if i["url"] not in vistos]
                 lidos = len({i["url"] for i in itens})
                 if total is not None and total <= falta and lidos != total:
                     self.avisos.append(f"{tipo['rotulo']}/{ano}: o site informa {total} registro(s) e a leitura trouxe {lidos} único(s)")
-                for i in unicos[:falta]:
+                gravadas = 0
+                for i in itens:
+                    if gravadas >= falta:
+                        break
+                    if i["url"] in vistos:
+                        continue
                     vistos.add(i["url"])
+                    gravadas += 1
                     self.r_proposicoes.append(self.proposicao(i, tipo, ano))
         if len(self.r_proposicoes) >= self.limite:
             self.atingiu.add("materias")

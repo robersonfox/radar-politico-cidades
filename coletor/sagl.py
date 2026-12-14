@@ -333,14 +333,19 @@ class Coleta:
         autores = [self.autor(a["nom_autor_join"]) for a in item.get("autores") or []]
         votacao = item.get("votacao")
         links = item.get("links_sumula") or []
-        caminho = links[0]["path"] if links and links[0].get("path") else f"/consultas/materia/materia_mostrar_proc?cod_materia={item.get('cod_materia')}"
+        if links and links[0].get("path"):
+            caminho = links[0]["path"]
+        elif item.get("cod_materia") is not None:
+            caminho = f"/consultas/materia/materia_mostrar_proc?cod_materia={item['cod_materia']}"
+        else:
+            caminho = None
         return {"sessao_id": sid, "bloco": bloco, "ordem": item.get("num_ordem") or 0, "materia": titulo,
                 "resultado": limpa(votacao.get("nom_resultado")) or None if votacao else None,
                 "autoria_original": ", ".join(a["original"] for a in autores),
                 "autores_vereadores_ids": ";".join(a["vereador_id"] for a in autores if a["vereador_id"]),
                 "autor_categorias": ";".join(sorted({a["categoria"] for a in autores})),
                 "ementa": limpa(item.get("txt_ementa") or item.get("txt_observacao")) or None,
-                "documento_url": self.base + caminho, "votacao_id": votacao.get("cod_votacao") if votacao else None}
+                "documento_url": self.base + caminho if caminho else None, "votacao_id": votacao.get("cod_votacao") if votacao else None}
 
     def votos(self, votacoes):
         pendentes = dict(votacoes)

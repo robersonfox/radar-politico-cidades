@@ -198,7 +198,9 @@ class Coleta:
     def vereadores(self):
         c = self.c
         leg = c.listar("parlamentares/legislatura")
-        atual = next((l for l in leg if l["data_inicio"] <= self.coleta <= l["data_fim"]), None) or max(leg, key=lambda l: l["numero"])
+        if not leg:
+            raise ColetaErro("a API não devolveu nenhuma legislatura em parlamentares/legislatura")
+        atual = next((l for l in leg if l["data_inicio"] <= self.coleta <= (l["data_fim"] or "9999-12-31")), None) or max(leg, key=lambda l: l["numero"])
         mandatos = c.listar("parlamentares/mandato", {"legislatura": atual["id"]})
         self.parlamentares = {p["id"]: p for p in c.listar("parlamentares/parlamentar")}
         partidos = {p["id"]: p["sigla"] for p in c.listar("parlamentares/partido")}
