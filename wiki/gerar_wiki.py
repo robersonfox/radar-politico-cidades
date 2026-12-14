@@ -71,7 +71,7 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos):
                    f"Total desta página: {len(fl)}. Mais recentes primeiro. A Câmara lista todos os autores no mesmo campo; este projeto não separa autor de coautor. "
                    f"Volta: {wl(d, nome)}.")
             paginar(w, dsub, f"{nome}: {rot.lower()}",
-                                 f"{len(fl)} registros de {rot.lower()} com autoria de {nome}, com ementa, situação oficial e link da Câmara. Sem nota nem comparação.",
+                                 f"{len(fl)} {'registro' if len(fl) == 1 else 'registros'} de {rot.lower()} com autoria de {nome}, com ementa, situação oficial e link da Câmara. Sem nota nem comparação.",
                                  cab, itens)
             subs.append((dsub, rot, len(fl)))
     # presenca
