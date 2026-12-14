@@ -22,7 +22,8 @@ A chave privada (nsec) nunca entra neste arquivo: só a chave pública (`pubkey`
 | `camara.legislatura` | sim | Texto da legislatura. Ex.: `2025-2028` |
 | `camara.inicio_legislatura` | não | Data de início (`AAAA-MM-DD`) |
 | `camara.sapl_url` | não | Endereço do SAPL da câmara (sem `/api`), usado só pelo coletor `coletor/sapl.py`. Ex.: `https://sapl.exemplo.invalid`. O coletor `coletor/sistema_legislativo.py` não usa este campo: lê o site em `camara.url_base` |
-| `camara.plataforma` | não | `sapl` ou `sistema_legislativo`: conector indicado pelo `descobrir`. Só informativo; os coletores não dependem dele |
+| `camara.suap_url` | não | Endereço do SUAP da câmara (sem barra final), usado só pelo coletor `coletor/suap.py`. Ex.: `https://suap.exemplo.invalid`. Obrigatório para esse coletor |
+| `camara.plataforma` | não | `sapl`, `sistema_legislativo` ou `suap`: conector indicado pelo `descobrir`. Só informativo; os coletores não dependem dele |
 | `camara.url_vereadores`, `url_sessoes`, `url_comissoes`, `url_documentos` | não | Páginas de lista no site da câmara, usadas nos links de "Fonte". Se faltarem, vale `url_base` |
 | `perfil.handle` | sim | Identificador do perfil no The Hakon, sem `@` |
 | `perfil.pubkey` | sim | Chave pública hexadecimal (64 caracteres) |

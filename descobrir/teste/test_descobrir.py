@@ -14,6 +14,7 @@ MUNICIPIOS = json.dumps([
 ])
 HTML_CAMARA = "<html><head><title>Câmara Municipal de Cidade Exemplo</title></head><body>Bem-vindo</body></html>"
 HTML_SL = HTML_CAMARA.replace("Bem-vindo", '<img src="https://camara-exemplo.ad.sistemalegislativo.com.br/slir/w65/foto.jpg">')
+HTML_SUAP = HTML_CAMARA.replace("Bem-vindo", '<a href="https://suap.cidadeexemplo.xx.leg.br/camara/consulta_publica/">Consulta de processos</a>')
 HTML_SAPL = HTML_CAMARA.replace("Bem-vindo", '<a href="https://sapl.cidadeexemplo.xx.leg.br/">Processo legislativo</a>')
 
 
@@ -119,6 +120,19 @@ class Fluxo(unittest.TestCase):
             self.assertEqual(bloco["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "sistema_legislativo"})
             texto = d.relatorio(res)
             self.assertIn("plataforma: Sistema Legislativo", texto)
+            self.assertNotIn("sem conector", texto)
+
+    def test_suap_identificado_pelo_link_da_consulta_publica(self):
+        relativo = HTML_CAMARA.replace("Bem-vindo", '<a href="/camara/consulta_publica/">Consulta</a>')
+        casos = ((HTML_SUAP, "https://suap.cidadeexemplo.xx.leg.br"), (relativo, "https://cidadeexemplo.mg.leg.br"))
+        for html, suap_url in casos:
+            res = d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")
+            site = res["sites"][0]
+            self.assertEqual(site["plataforma"], "SUAP")
+            bloco = d.bloco_config(res, site)
+            self.assertEqual(bloco["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "suap_url": suap_url, "plataforma": "suap"})
+            texto = d.relatorio(res)
+            self.assertIn("plataforma: SUAP", texto)
             self.assertNotIn("sem conector", texto)
 
     def test_plataforma_desconhecida(self):
