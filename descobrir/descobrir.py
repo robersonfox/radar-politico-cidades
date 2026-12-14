@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel ou SAGL) de uma cidade. Só biblioteca padrão.
+"""Descobre o código IBGE, o site da câmara e a plataforma (SAPL, Sistema Legislativo, SPLEGIS, Câmara sem Papel, SAGL ou Processo Legislativo Eletrônico da Ágape) de uma cidade. Só biblioteca padrão.
 
 Uso:
   python3 descobrir/descobrir.py "Nome da Cidade UF"
@@ -23,7 +23,7 @@ import urllib.request
 sys.dont_write_bytecode = True
 USER_AGENT = "radar-politico-cidades (pesquisa de dados publicos)"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
-PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl"}
+PLATAFORMAS = {"SAPL": "sapl", "Sistema Legislativo": "sistema_legislativo", "SPLEGIS": "splegis", "Câmara sem Papel": "camara_sem_papel", "SAGL": "sagl", "Ágape SPL": "agape_spl"}
 PAUSA = 2.0
 TIMEOUT = 8
 LIMITE_CORPO = 600_000
@@ -191,6 +191,11 @@ def usa_sistema_legislativo(html):
     return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*sistemalegislativo\.com\.br', html))
 
 
+def usa_agape_spl(html):
+    """True se a página traz o crédito da Ágape Consultoria ou links das consultas do Processo Legislativo Eletrônico."""
+    return bool(re.search(r'(?i)(?:href|src)=["\'][^"\']*(?:agapeconsultoria\.com\.br|consulta-(?:producao|tipo)\.aspx)', html))
+
+
 def usa_splegis(html):
     """True se links, imagens ou quadros da página apontam para um host da plataforma SPLEGIS."""
     return bool(re.search(r'(?i)(?:href|src)=["\'](?:https?:)?//[^/"\']*splegis[^/"\']*', html))
@@ -244,6 +249,8 @@ def identificar_plataforma(cliente, html, url_site):
     csp = endereco_camara_sem_papel(html)
     if csp:
         return {"plataforma": "Câmara sem Papel", "sapl_url": None, "sagl_url": None, "camara_sem_papel_url": csp, "sinais": []}
+    if usa_agape_spl(html):
+        return {"plataforma": "Ágape SPL", "sapl_url": None, "sagl_url": None, "sinais": []}
     for base in candidatos_sagl(html, url_site):
         if api_sagl_responde(cliente, base):
             return {"plataforma": "SAGL", "sapl_url": None, "sagl_url": base, "sinais": []}
@@ -308,6 +315,8 @@ def relatorio(resultado):
             linhas.append(f'    plataforma: Câmara sem Papel  |  API: {s["camara_sem_papel_url"]}/api/')
         elif s["plataforma"] == "SAGL":
             linhas.append(f'    plataforma: SAGL  |  API: {s["sagl_url"]}/@@vereadores')
+        elif s["plataforma"] == "Ágape SPL":
+            linhas.append("    plataforma: Ágape SPL")
         else:
             linhas.append("    plataforma: desconhecida  |  sinais: " + "; ".join(s["sinais"]))
     escolhido = next((s for s in resultado["sites"] if s["plataforma"] in PLATAFORMAS), resultado["sites"][0])
