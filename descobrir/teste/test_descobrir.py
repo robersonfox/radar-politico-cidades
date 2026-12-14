@@ -273,6 +273,37 @@ class Fluxo(unittest.TestCase):
         self.assertEqual(len(res["sites"]), 1)
         self.assertNotIn("https://cidadeexemplo.mg.leg.br/", c.pedidos)
 
+    def test_link_com_endereco_invalido_e_ignorado(self):
+        html = HTML_CAMARA.replace("Bem-vindo", '<a href="http://[invalido">x</a><a href="https://e-processo.cidadeexemplo.xx.leg.br">p</a>')
+        r = self.respostas(html)
+        r["https://e-processo.cidadeexemplo.xx.leg.br/@@vereadores?op=init"] = API_SAGL
+        site = d.descobrir(Falso(r), "Cidade Exemplo/MG")["sites"][0]
+        self.assertEqual(site["plataforma"], "SAGL")
+
+    def test_sagl_vence_credito_textual_da_agape_e_de_solucoes_publicas(self):
+        extra = '<a href="https://agapeconsultoria.com.br/">Ágape</a><a href="https://solucoespublicas.com/">SP</a>'
+        r = self.respostas(HTML_SAGL_PORTAL.replace("</body>", extra + "</body>"))
+        r["https://cidadeexemplo.mg.leg.br/@@vereadores?op=init"] = API_SAGL
+        site = d.descobrir(Falso(r), "Cidade Exemplo/MG")["sites"][0]
+        self.assertEqual(site["plataforma"], "SAGL")
+
+    def test_url_sem_esquema_assume_https(self):
+        r = self.respostas(HTML_CAMARA)
+        r["https://camara.exemplo.invalid"] = (200, "https://camara.exemplo.invalid", HTML_CAMARA, "")
+        res = d.descobrir(Falso(r), "Cidade Exemplo MG", url="camara.exemplo.invalid")
+        self.assertEqual(len(res["sites"]), 1)
+
+    def test_ibge_fora_do_ar_vira_erro_claro(self):
+        with self.assertRaises(d.DescobrirErro) as e:
+            d.resolver_municipio(Falso({}), "Cidade Exemplo", "MG")
+        self.assertIn("IBGE", str(e.exception))
+
+    def test_ibge_com_json_que_nao_e_lista_vira_erro_claro(self):
+        c = Falso({d.IBGE_URL.format(uf="MG"): (200, "u", json.dumps({"erro": "x"}), "")})
+        with self.assertRaises(d.DescobrirErro) as e:
+            d.resolver_municipio(c, "Cidade Exemplo", "MG")
+        self.assertIn("IBGE", str(e.exception))
+
 
 class Pausa(unittest.TestCase):
     def test_pausa_minima_entre_requisicoes(self):
@@ -304,6 +335,48 @@ class Pausa(unittest.TestCase):
             self.assertAlmostEqual(esperas[0], 1.5)
         finally:
             d.urllib.request.urlopen = original
+
+
+class Decodificacao(unittest.TestCase):
+    def buscar_com(self, tipo, bruto):
+        class Resp:
+            status = 200
+            headers = {"Content-Type": tipo}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def geturl(self):
+                return "https://exemplo.invalid/"
+
+            def read(self, n):
+                return bruto
+
+        original = d.urllib.request.urlopen
+        d.urllib.request.urlopen = lambda req, timeout: Resp()
+        try:
+            return d.Cliente(pausa=0).buscar("https://exemplo.invalid/")[2]
+        finally:
+            d.urllib.request.urlopen = original
+
+    def test_usa_charset_do_content_type(self):
+        corpo = "<title>Câmara Municipal</title>".encode("iso-8859-1")
+        self.assertIn("Câmara Municipal", self.buscar_com("text/html; charset=ISO-8859-1", corpo))
+
+    def test_usa_charset_do_meta(self):
+        corpo = '<meta charset="windows-1252"><title>Câmara Municipal</title>'.encode("cp1252")
+        self.assertIn("Câmara Municipal", self.buscar_com("text/html", corpo))
+
+    def test_sem_declaracao_cai_em_latin1_quando_nao_e_utf8(self):
+        corpo = "<title>Câmara Municipal</title>".encode("iso-8859-1")
+        self.assertIn("Câmara Municipal", self.buscar_com("text/html", corpo))
+
+    def test_utf8_continua_funcionando(self):
+        corpo = "<title>Câmara Municipal</title>".encode("utf-8")
+        self.assertIn("Câmara Municipal", self.buscar_com("text/html", corpo))
 
 
 class Origem(unittest.TestCase):
