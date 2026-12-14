@@ -166,7 +166,7 @@ class Falso:
             raise sp.ColetaErro(f"página inesperada: {url}")
         return self.paginas[url]
 
-    def post(self, url, dados):
+    def post(self, url, dados, pagina=None):
         self.pedidos.append(("POST", url))
         self.enviados.append(dados)
         chave = (url, dados["__EVENTTARGET"], dados.get(DDL))
@@ -313,6 +313,16 @@ class ColetaTeste(unittest.TestCase):
         self.assertTrue(col.cobertura()["amostra"])
 
 
+class PaginacaoRepetidaTeste(unittest.TestCase):
+    def test_pagina_repetida_pelo_site_nao_duplica_proposicoes(self):
+        p, posts = paginas_base()
+        posts[(URL_IND, PROXIMA, "50")] = producao(3, [IND_2, IND_3], tamanho="50")
+        cli = Falso(p, posts)
+        col = sp.Coleta(cli, CFG, [2026], limite=100)
+        ids = [x["id"] for x in col.tratar()["proposicoes"] if x["subtipo"] == "116"]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
 class CoberturaTeste(unittest.TestCase):
     def test_completa_quando_nada_foi_cortado(self):
         _, col, _ = coleta()
@@ -353,6 +363,16 @@ class ClienteTeste(unittest.TestCase):
             c2.post(url, {"__VIEWSTATE": "um", "__EVENTTARGET": PROXIMA, DDL: "100"})
             self.assertEqual((c.requisicoes, c.do_cache, c2.requisicoes), (1, 1, 1))
             self.assertEqual(self.chamadas[0][1][DDL], "100")
+
+    def test_cache_do_post_distingue_a_pagina_pedida(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = self.novo(d, [formulario("a"), formulario("b")])
+            url = BASE + "/consulta-producao.aspx?tipo=1&ano_proposicao=2026"
+            dados = {"__VIEWSTATE": "mesmo", "__EVENTTARGET": PROXIMA, DDL: "50"}
+            segunda = c.post(url, dados, pagina=2)
+            terceira = c.post(url, dados, pagina=3)
+            self.assertNotEqual(segunda, terceira)
+            self.assertEqual((c.requisicoes, c.do_cache), (2, 0))
 
     def test_pausa_minima_de_dois_segundos(self):
         with tempfile.TemporaryDirectory() as d:

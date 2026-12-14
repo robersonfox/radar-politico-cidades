@@ -227,10 +227,11 @@ class Cliente:
             return r.read().decode("utf-8", "replace")
 
     @staticmethod
-    def chave(url, dados=None):
+    def chave(url, dados=None, pagina=None):
         if dados is None:
             return url
-        return url + "\n" + urllib.parse.urlencode(sorted((k, v) for k, v in dados.items() if k not in ESTADO))
+        extra = f"\npagina={pagina}" if pagina is not None else ""
+        return url + "\n" + urllib.parse.urlencode(sorted((k, v) for k, v in dados.items() if k not in ESTADO)) + extra
 
     def _arquivo(self, chave):
         return os.path.join(self.pasta, hashlib.sha1(chave.encode()).hexdigest()[:16] + ".html")
@@ -238,11 +239,11 @@ class Cliente:
     def get(self, url):
         return self._buscar(url, None)
 
-    def post(self, url, dados):
-        return self._buscar(url, dados)
+    def post(self, url, dados, pagina=None):
+        return self._buscar(url, dados, pagina)
 
-    def _buscar(self, url, dados):
-        arq = self._arquivo(self.chave(url, dados))
+    def _buscar(self, url, dados, pagina=None):
+        arq = self._arquivo(self.chave(url, dados, pagina))
         if os.path.isfile(arq):
             self.do_cache += 1
             with open(arq, encoding="utf-8", errors="replace") as f:
@@ -339,8 +340,10 @@ class Coleta:
                 html = self.c.post(url, postback(html, ddl.get("name"), {ddl.get("name"): tamanho}))
                 itens = parse_lista(html)
                 proxima = alvo_do_postback(html, "a[id$=lbNext]")
+                pagina = 1
                 while len(itens) < maximo and proxima:
-                    html = self.c.post(url, postback(html, proxima))
+                    pagina += 1
+                    html = self.c.post(url, postback(html, proxima), pagina=pagina)
                     mais = parse_lista(html)
                     if not mais:
                         break
@@ -369,7 +372,12 @@ class Coleta:
                 maximo = -(-falta // (len(do_ano) - i))
                 url = self.url(f"consulta-producao.aspx?tipo={tipo['tipo']}&ano_proposicao={ano}")
                 itens, total = self.itens_do_tipo(url, maximo)
-                novos = [it for it in itens if it["id"] not in vistos][:maximo]
+                novos, locais = [], set()
+                for it in itens:
+                    if it["id"] not in vistos and it["id"] not in locais:
+                        locais.add(it["id"])
+                        novos.append(it)
+                novos = novos[:maximo]
                 if total is not None and total <= maximo and len({it["id"] for it in itens}) != total:
                     self.avisos.append(f"{tipo['rotulo']}/{ano}: o site informa {total} registro(s) e a leitura trouxe {len({it['id'] for it in itens})} único(s)")
                 if total is not None and total > len(novos):
