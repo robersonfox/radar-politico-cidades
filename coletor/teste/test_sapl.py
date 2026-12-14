@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import urllib.parse
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -159,6 +160,23 @@ class ColetaTeste(unittest.TestCase):
         cfg = {**CFG, "camara": {"sapl_url": "https://sapl.exemplo.invalid", "url_base": "https://camara.exemplo.invalid"}}
         s = sapl.Coleta(Falso(), cfg, [2026]).tratar()
         self.assertEqual(s["vereadores"][0]["url"], "https://sapl.exemplo.invalid/parlamentar/10")
+
+
+class LegislaturaTeste(unittest.TestCase):
+    def test_legislatura_atual_sem_data_fim_e_vigente(self):
+        leg = [{"id": 2, "numero": 2, "data_inicio": "2025-01-01", "data_fim": None},
+               {"id": 1, "numero": 1, "data_inicio": "2021-01-01", "data_fim": "2024-12-31"}]
+        with mock.patch.dict(DADOS, {"parlamentares/legislatura": leg}):
+            col = sapl.Coleta(Falso(), CFG, [2026])
+            col.vereadores()
+        self.assertEqual({v["nome_parlamentar"] for v in col.r_vereadores}, {"Vereador Um", "Vereadora Dois"})
+
+    def test_sem_legislaturas_levanta_erro_claro(self):
+        with mock.patch.dict(DADOS, {"parlamentares/legislatura": []}):
+            col = sapl.Coleta(Falso(), CFG, [2026])
+            with self.assertRaises(sapl.ColetaErro) as e:
+                col.vereadores()
+        self.assertIn("legislatura", str(e.exception))
 
 
 class CoberturaTeste(unittest.TestCase):
