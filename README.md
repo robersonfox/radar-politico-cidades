@@ -58,6 +58,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 - [`AGENTS.md`](AGENTS.md): roteiro para o agente de IA que monta a wiki de uma cidade.
 - [`docs/descobrir.md`](docs/descobrir.md): descobrir o site e a plataforma da câmara.
 - [`docs/coletor-sapl.md`](docs/coletor-sapl.md) e [`docs/coletor-sistema-legislativo.md`](docs/coletor-sistema-legislativo.md): conectores de coleta (SAPL e Sistema Legislativo; o segundo foi validado em uma câmara).
+- [`docs/coletor-ple.md`](docs/coletor-ple.md): conector da API pública do PLE (só proposições; validado em uma casa legislativa distrital).
 - [`docs/cidade-config.md`](docs/cidade-config.md): campos da configuração.
 - [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md): formato dos dados que os geradores leem.
 - [`docs/estrutura-da-wiki.md`](docs/estrutura-da-wiki.md): páginas e hierarquia da wiki.

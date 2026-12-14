@@ -15,6 +15,7 @@ Este roteiro serve para qualquer agente de IA que ajude uma pessoa a criar a wik
 4. **Coleta.** Use o conector da plataforma que o `descobrir` indicou (`camara.plataforma`). Hoje existem dois:
    - **SAPL** (`coletor/sapl.py`, [`docs/coletor-sapl.md`](docs/coletor-sapl.md)): use quando o site tem API do SAPL (`/api/`). Exige `camara.sapl_url`.
    - **Sistema Legislativo** (`coletor/sistema_legislativo.py`, [`docs/coletor-sistema-legislativo.md`](docs/coletor-sistema-legislativo.md)): use quando o site tem links ou imagens em `*.sistemalegislativo.com.br`. Lê as páginas HTML a partir de `camara.url_base`. Foi validado em uma câmara; outras podem exigir ajustes.
+   - **PLE** (`coletor/ple.py`, [`docs/coletor-ple.md`](docs/coletor-ple.md)): use quando a casa legislativa tem a API pública do Processo Legislativo Eletrônico (`/pleservico/api/public`). Exige `camara.ple_url`. Coleta só proposições; as demais tabelas saem vazias.
 
    Se a plataforma for outra, avise a pessoa de que falta conector e proponha criar um, respeitando [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md).
 5. **Geração.** Rode `bash wiki/roda.sh`. Confira os totais (vereadores, sessões, documentos) contra o site da câmara e confira o resultado do verificador.
