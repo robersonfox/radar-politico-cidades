@@ -210,6 +210,20 @@ class Fluxo(unittest.TestCase):
                      HTML_CAMARA.replace("Bem-vindo", '<a href="https://votacoes.cidadeexemplo.xx.leg.br">x</a>')):
             self.assertEqual(d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")["sites"][0]["plataforma"], "desconhecida")
 
+
+    def test_html_paginado_identificado_pelos_enderecos_do_menu(self):
+        menu = ('<a href="https://cidadeexemplo.mg.leg.br/projetos-leix">PL</a><a href="https://cidadeexemplo.mg.leg.br/sessoesx">Sessões</a>')
+        res = d.descobrir(Falso(self.respostas(HTML_CAMARA.replace("Bem-vindo", menu))), "Cidade Exemplo/MG")
+        site = res["sites"][0]
+        self.assertEqual(site["plataforma"], "HTML paginado")
+        self.assertEqual(d.bloco_config(res, site)["camara"], {"url_base": "https://cidadeexemplo.mg.leg.br", "plataforma": "html_paginado"})
+        self.assertIn("plataforma: HTML paginado", d.relatorio(res))
+
+    def test_so_um_dos_enderecos_do_menu_nao_basta(self):
+        html = HTML_CAMARA.replace("Bem-vindo", '<a href="/sessoesx">Sessões</a>')
+        res = d.descobrir(Falso(self.respostas(html)), "Cidade Exemplo/MG")
+        self.assertEqual(res["sites"][0]["plataforma"], "desconhecida")
+
     def test_plataforma_desconhecida(self):
         c = Falso(self.respostas(HTML_CAMARA))
         res = d.descobrir(c, "Cidade Exemplo MG")
