@@ -10,7 +10,7 @@ Regras gerais:
 - Textos oficiais (ementa, título da matéria, situação, resultado, cargo, voto) são gravados exatamente como a câmara publica, sem corrigir nem resumir. A wiki os repete e o verificador exige que toda ementa exista literalmente nos dados.
 - Links (`url`, `documento_url`) podem ser absolutos (`https://...`) ou relativos à `camara.url_base` do config (começando com `/`).
 - Campos não usados pelos geradores podem existir e são ignorados.
-- Só nome parlamentar, partido, cargo e foto oficial (link) dos vereadores: não coloque CPF, telefone, e-mail, endereço nem data de nascimento.
+- Só nome parlamentar, partido, cargo, foto oficial (link) e remuneração mensal publicada pela câmara dos vereadores: não coloque CPF, telefone, e-mail, endereço nem data de nascimento.
 - Arquivo obrigatório ausente: o gerador falha. `votos.json` é opcional.
 
 ## `vereadores.json` (obrigatório)
@@ -125,6 +125,22 @@ Só existe se a câmara publica o voto com o nome do vereador. Nunca deduza voto
 | `vereador_id` | texto/null | `id` em `vereadores.json` |
 | `parlamentar` | texto | Nome como a câmara publica (usado se o vereador não for encontrado) |
 | `voto` | texto | Registro da câmara. Ex.: `"Favorável"`, `"Contra"`, `"Abstenção"` |
+
+## `remuneracoes.json` (opcional)
+
+Remuneração total paga a cada vereador por mês, como a câmara publica (portal da transparência). Só a skill `remuneracao` lê este arquivo; nenhum coletor o grava hoje. Sem o arquivo, a skill é ignorada.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| `vereador_id` | texto | `id` do vereador em `vereadores.json` |
+| `mes` | texto | `AAAA-MM`, mês de competência |
+| `valor` | número | Valor em reais, com até 2 casas decimais, maior ou igual a zero |
+
+```json
+{"vereador_id": "vereador-um", "mes": "2025-02", "valor": 18402.02}
+```
+
+Linhas do mesmo vereador e mês são somadas. Linhas com vereador desconhecido, mês inválido, valor negativo ou fora do período são ignoradas e contadas no texto da página. O coletor grava uma linha por pagamento publicado e não repete linhas (a skill soma o que está no arquivo, então uma linha repetida dobra o mês) e registra no próprio doc se o valor é bruto ou líquido e se inclui verbas. Valores com mais de 2 casas ou de 1 bilhão de reais ou mais são ignorados. Só valores publicados pela câmara; a skill apenas soma, sem estimar nem corrigir.
 
 ## `cobertura.json` (opcional)
 

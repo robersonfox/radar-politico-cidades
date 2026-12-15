@@ -27,7 +27,7 @@ Pastas que começam com `.` ou `_` e pastas sem `skill.py` são ignoradas. A pas
 ## Regras
 
 - Só biblioteca padrão e só leitura de `dados/tratado/`; sem rede.
-- Texto escrito pela skill passa pelo verificador: neutralidade (`wiki/neutralidade.txt`), links permitidos, sem dado pessoal. Sem ranking, sem ordenar por quantidade, sem destaque.
+- Texto escrito pela skill passa pelo verificador: neutralidade (`wiki/neutralidade.txt`), links permitidos, sem dado pessoal. Sem ranking, sem ordenar por quantidade, sem destaque (única exceção: o número grande do card da skill `remuneracao`, pedido expressamente).
 - Respeitar o limite de evento (131072 bytes; o verificador usa 114688) e usar textos oficiais literais.
 - Em amostra parcial (`cobertura.json`), dizer que a contagem é parcial.
 - Dados reais da cidade ficam fora do repositório; testes só com dados fictícios.
@@ -68,6 +68,7 @@ Vereador Dois: 0
 ## Skills disponíveis
 
 - [`bairros`](../skills/bairros/SKILL.md): raiz `bairros` e uma página por bairro citado nas ementas das proposições dos vereadores, com os nomes como a câmara escreve (não é lista oficial de bairros).
+- [`remuneracao`](../skills/remuneracao/SKILL.md): card "Valor gasto com a classe" na lista de vereadores e, em cada vereador, card com a remuneração total e gráfico mensal, a partir de `remuneracoes.json`.
 - [`atividade`](../skills/atividade/SKILL.md): proposições ao longo do tempo: gráfico de linha em cada vereador e gráfico de barras na lista de vereadores, com a quebra por tipo ao passar o mouse.
 
 ## Testes

@@ -51,7 +51,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 - Neutralidade total: sem nota, ranking ou adjetivo. A única comparação é o gráfico de proposições por vereador, em ordem alfabética e sem destaque. Ordem alfabética ou cronológica.
 - Linguagem neutra: "consta na autoria", nunca "fez", "atendeu" ou "realizou".
 - Coleta educada: uma requisição por vez, com pausa entre elas.
-- Só nome parlamentar, partido, cargo e foto oficial (link do site da câmara); nenhum outro dado pessoal.
+- Só nome parlamentar, partido, cargo, foto oficial (link do site da câmara) e a remuneração que a câmara publica; nenhum outro dado pessoal.
 - O projeto de cada cidade é independente e não oficial.
 
 ## Documentação
