@@ -3,6 +3,7 @@
 
 Uso: python3 wiki/gerar_wiki.py   (le dados/tratado; nao usa rede; grava saida/wiki/entradas e saida/wiki/eventos)
 """
+import re
 import sys
 
 import comum as C
@@ -128,7 +129,7 @@ def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos, skills):
         subs.append((f"{d}-votos", "Votos nominais", len(meus_votos)))
 
     # pagina principal
-    corpo = [f"Partido: *{esc(v['partido'])}*. Legislatura {esc(C.LEGISLATURA)}. {url_macro(url_camara(v['url']), 'Perfil oficial deste vereador na Câmara')}.",
+    corpo = ([f"image::{url_camara(v['foto'])}[Foto de {esc(nome)}]"] if re.fullmatch(r"https?://[^\s\[\]{}]+", url_camara(v.get("foto") or "")) and v.get("foto") else []) + [f"Partido: *{esc(v['partido'])}*. Legislatura {esc(C.LEGISLATURA)}. {url_macro(url_camara(v['url']), 'Perfil oficial deste vereador na Câmara')}.",
              f"Dados oficiais da {C.NOME_CAMARA}, coletados em {C.data_coleta()}; cobertura: proposições, reuniões e comissões de {C.ANOS_TEXTO}.{C.AVISO_AMOSTRA}",
              "== O que esta página mostra e o que não mostra",
              "Mostra: as proposições em que o vereador consta na autoria, por tipo e ano; a presença registrada pela Câmara nas reuniões; as comissões de que a Câmara o lista como membro; "

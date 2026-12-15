@@ -25,6 +25,7 @@ Este roteiro serve para qualquer agente de IA que ajude uma pessoa a criar a wik
    - **Soluções Públicas** (`coletor/solucoes_publicas.py`, [`docs/coletor-solucoes-publicas.md`](docs/coletor-solucoes-publicas.md)): use quando o rodapé do site cita `solucoespublicas.com` e há `/atividade-legislativa/proposicoes`. Coleta vereadores e proposições; sessões, presenças, pautas e votos ficam vazios. Foi validado em uma câmara.
    - **PLE** (`coletor/ple.py`, [`docs/coletor-ple.md`](docs/coletor-ple.md)): use quando a casa legislativa tem a API pública do Processo Legislativo Eletrônico (`/pleservico/api/public`). Exige `camara.ple_url`, informado à mão: o `descobrir` não detecta o PLE. Coleta só proposições; as demais tabelas saem vazias.
    - **SUAP** (`coletor/suap.py`, [`docs/coletor-suap.md`](docs/coletor-suap.md)): use quando a câmara publica a consulta pública de processos do SUAP (`/camara/consulta_publica/`). Exige `camara.suap_url`. Cobre só proposições; vereadores, sessões, presenças, pautas e votos saem vazios.
+   - **CMBH** (`coletor/cmbh.py`, [`docs/coletor-cmbh.md`](docs/coletor-cmbh.md)): use para o portal próprio da Câmara Municipal de Belo Horizonte (`www.cmbh.mg.gov.br`, Drupal), que o `descobrir` não detecta: informe `camara.url_base` à mão. Coleta vereadores (com a foto oficial, como link) e proposições pela busca do portal, que exige sessão; sessões, presenças, pautas, comissões e votos ficam vazios. O `robots.txt` pede `Crawl-delay: 10`; a pausa padrão é 5 s (`--pausa`).
 
    Se a plataforma for outra, avise a pessoa de que falta conector e proponha criar um, respeitando [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md).
 5. **Geração.** Rode `bash wiki/roda.sh`. Confira os totais (vereadores, sessões, documentos) contra o site da câmara e confira o resultado do verificador. O gerador aplica sozinho as skills presentes em `skills/` (ex.: `atividade`, que acrescenta o gráfico de proposições nas páginas dos vereadores e o gráfico de barras na lista de vereadores): leia o `SKILL.md` de cada uma, confira os dados que ela exige e rode os testes dela. Convenção em [`docs/skills.md`](docs/skills.md).
@@ -37,6 +38,6 @@ Este roteiro serve para qualquer agente de IA que ajude uma pessoa a criar a wik
 - Nunca peça, leia, receba, mostre ou guarde a nsec nem a URI `bunker://` (ela contém um segredo de conexão). Se a pessoa colar uma chave ou URI na conversa, não use e oriente a gerar outra.
 - Nunca assine nem envie eventos.
 - Coleta educada: uma requisição por vez, pausa de 2 segundos, User-Agent identificado e cache das respostas.
-- Só dados públicos. Dos vereadores, apenas nome parlamentar, partido e cargo: nada de CPF, telefone, e-mail ou endereço.
+- Só dados públicos. Dos vereadores, apenas nome parlamentar, partido, cargo e foto (o link da foto oficial publicada pela câmara): nada de CPF, telefone, e-mail ou endereço.
 - Textos oficiais literais, sem reescrever. Nunca deduza votos.
 - Dados reais da cidade ficam fora do repositório público.

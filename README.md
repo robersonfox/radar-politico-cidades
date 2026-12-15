@@ -51,7 +51,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 - Neutralidade total: sem nota, ranking ou adjetivo. A única comparação é o gráfico de proposições por vereador, em ordem alfabética e sem destaque. Ordem alfabética ou cronológica.
 - Linguagem neutra: "consta na autoria", nunca "fez", "atendeu" ou "realizou".
 - Coleta educada: uma requisição por vez, com pausa entre elas.
-- Só nome parlamentar, partido e cargo; nenhum dado pessoal.
+- Só nome parlamentar, partido, cargo e foto oficial (link do site da câmara); nenhum outro dado pessoal.
 - O projeto de cada cidade é independente e não oficial.
 
 ## Documentação
@@ -69,6 +69,7 @@ Para a sua cidade: copie `cidade.config.exemplo.json` para `cidade.config.json`,
 - [`docs/coletor-solucoes-publicas.md`](docs/coletor-solucoes-publicas.md): conector Soluções Públicas (vereadores e proposições; validado em uma câmara; sem sessões, presenças, pautas e votos).
 - [`docs/coletor-ple.md`](docs/coletor-ple.md): conector da API pública do PLE (só proposições; validado em uma casa legislativa distrital).
 - [`docs/coletor-suap.md`](docs/coletor-suap.md): conector do SUAP (consulta pública de processos; só proposições).
+- [`docs/coletor-cmbh.md`](docs/coletor-cmbh.md): conector da Câmara Municipal de Belo Horizonte (portal próprio, busca com sessão; vereadores com foto e proposições; sem sessões, presenças, pautas, comissões e votos).
 - [`docs/cidade-config.md`](docs/cidade-config.md): campos da configuração.
 - [`docs/formato-dos-dados.md`](docs/formato-dos-dados.md): formato dos dados que os geradores leem.
 - [`docs/skills.md`](docs/skills.md): skills (extensões que acrescentam blocos às páginas, como o gráfico de proposições).
