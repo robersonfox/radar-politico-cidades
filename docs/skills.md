@@ -68,6 +68,7 @@ Vereador Dois: 0
 ## Skills disponíveis
 
 - [`bairros`](../skills/bairros/SKILL.md): raiz `bairros` e uma página por bairro citado nas ementas das proposições dos vereadores, com os nomes como a câmara escreve (não é lista oficial de bairros).
+- [`remuneracao`](../skills/remuneracao/SKILL.md): card "Valor gasto com a classe" na lista de vereadores e, em cada vereador, card com a remuneração total e gráfico mensal, a partir de `remuneracoes.json`.
 - [`atividade`](../skills/atividade/SKILL.md): proposições ao longo do tempo: gráfico de linha em cada vereador e gráfico de barras na lista de vereadores, com a quebra por tipo ao passar o mouse.
 
 ## Testes

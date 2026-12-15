@@ -44,7 +44,7 @@ O formato de cada arquivo está em `formato-dos-dados.md`.
 - Proposições com `grupo` `outro` (por exemplo portarias): contam na cobertura da raiz, sem página própria.
 - Proposições da Mesa Diretora e de comissão: contam na cobertura da raiz, sem página própria de autor.
 - Tramitação detalhada, anexos, atas e textos de PDF.
-- Nome completo, filiação, nascimento e demais dados pessoais: só nome parlamentar, partido, cargo e foto oficial (link do site da câmara).
+- Nome completo, filiação, nascimento e demais dados pessoais: só nome parlamentar, partido, cargo, foto oficial (link do site da câmara) e remuneração mensal publicada pela câmara.
 - Autor x coautor: a câmara lista todos os autores num campo só; a wiki não separa.
 - Qualquer classificação temática de assunto: não usada, só o tipo oficial.
 - Votos: se os dados não trouxerem, nada é deduzido de placar ou resultado.

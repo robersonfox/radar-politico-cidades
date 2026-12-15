@@ -38,6 +38,6 @@ Este roteiro serve para qualquer agente de IA que ajude uma pessoa a criar a wik
 - Nunca peça, leia, receba, mostre ou guarde a nsec nem a URI `bunker://` (ela contém um segredo de conexão). Se a pessoa colar uma chave ou URI na conversa, não use e oriente a gerar outra.
 - Nunca assine nem envie eventos.
 - Coleta educada: uma requisição por vez, pausa de 2 segundos, User-Agent identificado e cache das respostas.
-- Só dados públicos. Dos vereadores, apenas nome parlamentar, partido, cargo e foto (o link da foto oficial publicada pela câmara): nada de CPF, telefone, e-mail ou endereço.
+- Só dados públicos. Dos vereadores, apenas nome parlamentar, partido, cargo, foto (o link da foto oficial publicada pela câmara) e a remuneração mensal publicada pela câmara, só o valor oficial sem cálculo próprio: nada de CPF, telefone, e-mail ou endereço.
 - Textos oficiais literais, sem reescrever. Nunca deduza votos.
 - Dados reais da cidade ficam fora do repositório público.
