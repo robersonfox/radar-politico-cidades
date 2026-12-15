@@ -140,7 +140,7 @@ Remuneração total paga a cada vereador por mês, como a câmara publica (porta
 {"vereador_id": "vereador-um", "mes": "2025-02", "valor": 18402.02}
 ```
 
-Linhas do mesmo vereador e mês são somadas. Linhas com vereador desconhecido, mês inválido, valor negativo ou fora do período são ignoradas e contadas no texto da página. Só valores publicados pela câmara, sem cálculo próprio.
+Linhas do mesmo vereador e mês são somadas. Linhas com vereador desconhecido, mês inválido, valor negativo ou fora do período são ignoradas e contadas no texto da página. O coletor grava uma linha por pagamento publicado e não repete linhas (a skill soma o que está no arquivo, então uma linha repetida dobra o mês) e registra no próprio doc se o valor é bruto ou líquido e se inclui verbas. Valores com mais de 2 casas ou de 1 bilhão de reais ou mais são ignorados. Só valores publicados pela câmara; a skill apenas soma, sem estimar nem corrigir.
 
 ## `cobertura.json` (opcional)
 

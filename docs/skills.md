@@ -27,7 +27,7 @@ Pastas que começam com `.` ou `_` e pastas sem `skill.py` são ignoradas. A pas
 ## Regras
 
 - Só biblioteca padrão e só leitura de `dados/tratado/`; sem rede.
-- Texto escrito pela skill passa pelo verificador: neutralidade (`wiki/neutralidade.txt`), links permitidos, sem dado pessoal. Sem ranking, sem ordenar por quantidade, sem destaque.
+- Texto escrito pela skill passa pelo verificador: neutralidade (`wiki/neutralidade.txt`), links permitidos, sem dado pessoal. Sem ranking, sem ordenar por quantidade, sem destaque (única exceção: o número grande do card da skill `remuneracao`, pedido expressamente).
 - Respeitar o limite de evento (131072 bytes; o verificador usa 114688) e usar textos oficiais literais.
 - Em amostra parcial (`cobertura.json`), dizer que a contagem é parcial.
 - Dados reais da cidade ficam fora do repositório; testes só com dados fictícios.

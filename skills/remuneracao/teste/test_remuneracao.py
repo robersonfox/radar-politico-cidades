@@ -57,7 +57,7 @@ class TestLista(unittest.TestCase):
         self.assertIn("*Valor gasto com a classe*", texto)
         self.assertIn("de 01/2025 a 04/2025", texto)
         self.assertIn("Vereadores com valor nos dados: 2 de 3.", texto)
-        self.assertIn("não somadas: 7.", texto)
+        self.assertIn("ou fora do período: 7.", texto)
 
     def test_nao_lista_valor_por_vereador(self):
         texto = S.bloco_lista(contexto())
@@ -84,25 +84,62 @@ class TestVereador(unittest.TestCase):
         self.assertIn("2025-01: 18402 | R$ 18.402,02", g)
         self.assertIn("2025-02: 18402 | R$ 18.402,03", g)
         self.assertIn("2025-04: 20000 | R$ 20.000,00", g)
-        self.assertIn("Meses sem valor nos dados deste vereador: 1", texto)
+        self.assertIn("Meses sem valor nesse intervalo: 1 (o total é parcial)", texto)
+        self.assertIn("aparecem como zero no gráfico", texto)
 
-    def test_periodo_do_grafico_e_o_da_classe_para_todos(self):
-        g = grafico(S.bloco_vereador(contexto(), VERS[1]))
+    def test_periodo_do_grafico_e_o_proprio_do_vereador_sem_zeros_antes_de_ele_assumir(self):
+        texto = S.bloco_vereador(contexto(), VERS[1])
+        g = grafico(texto)
         self.assertIn("inicio: 2025-01-01", g)
-        self.assertIn("fim: 2025-04-30", g)
+        self.assertIn("fim: 2025-01-31", g)
         self.assertIn("2025-01: 101 | R$ 100,50", g)
+        self.assertNotIn("o total é parcial", texto)
 
     def test_vereador_sem_valor_recebe_so_a_frase(self):
         texto = S.bloco_vereador(contexto(), VERS[2])
         self.assertIn("Nenhum valor de remuneração deste vereador", texto)
         self.assertNotIn("[source,chart]", texto)
 
-    def test_titulo_longo_do_grafico_cai_para_o_curto(self):
-        vers = [{"id": "a", "nome_parlamentar": "N" * 90}]
+    def _titulo(self, nome):
         ctx = contexto(linhas=[r("a", "2025-01", 1000)])
-        ctx["vereadores"] = vers
-        self.assertIn("titulo: Remuneração por mês", grafico(S.bloco_vereador(ctx, vers[0])))
-        self.assertLessEqual(len(grafico(S.bloco_vereador(ctx, vers[0]))[0]) - len("titulo: "), 80)
+        ctx["vereadores"] = [{"id": "a", "nome_parlamentar": nome}]
+        return grafico(S.bloco_vereador(ctx, ctx["vereadores"][0]))[0][len("titulo: "):]
+
+    def test_titulo_do_grafico_respeita_o_limite_de_80_caracteres(self):
+        prefixo = "Remuneração por mês: "
+        self.assertEqual(self._titulo("N" * (80 - len(prefixo))), prefixo + "N" * (80 - len(prefixo)))
+        self.assertEqual(self._titulo("N" * (81 - len(prefixo))), "Remuneração por mês")
+
+    def test_nome_com_quebra_de_linha_nao_injeta_chave_nem_fecha_o_bloco(self):
+        texto = S.bloco_vereador(contexto(linhas=[r("a", "2025-01", 1000)]), {"id": "a", "nome_parlamentar": "Ana\nunidade: x\n----\nTexto"})
+        g = grafico(texto)
+        self.assertEqual(g[0], "titulo: Remuneração por mês: Ana unidade: x ---- Texto")
+        self.assertEqual(sum(1 for l in g if l.startswith("unidade:")), 1)
+
+    def test_valores_inesperados_sao_ignorados_sem_derrubar_a_geracao(self):
+        ruins = [None, "texto", 5, [1], {"vereador_id": ["a"], "mes": "2025-01", "valor": 1}, {"vereador_id": None, "mes": "2025-01", "valor": 1},
+                 r("a", "2025-01", float("nan")), r("a", "2025-01", float("inf")), r("a", "2025-01", 1e307), r("a", "2025-01", 10 ** 400),
+                 r("a", "2025-01", 1.005), r("a", "2025-01", None), r("a", None, 1), r("a", 202501, 1)]
+        texto = S.bloco_lista(contexto(linhas=ruins + [r("a", "2025-02", 10)]))
+        self.assertIn("[big]#10,00#", texto)
+        self.assertIn(f"ou fora do período: {len(ruins)}.", texto)
+
+    def test_vereador_so_com_zeros_ou_centavos_nao_gera_bloco_chart_vazio(self):
+        texto = S.bloco_vereador(contexto(linhas=[r("a", "2025-01", 0), r("a", "2025-02", 0.2), r("z", "2025-01", 10)]), VERS[0])
+        self.assertNotIn("[source,chart]", texto)
+        self.assertIn("O gráfico mensal não foi gerado", texto)
+        self.assertIn("[big]#0,20#", texto)
+
+    def test_bloco_acima_dos_limites_omite_o_grafico_e_avisa(self):
+        linhas = [r("a", f"{ano}-{m:02d}", 1000) for ano in range(1980, 2016) for m in range(1, 13)]
+        texto = S.bloco_vereador(contexto(linhas=linhas, anos=(1980,), data_coleta="2026-01-01"), VERS[0])
+        self.assertNotIn("[source,chart]", texto)
+        self.assertIn("acima dos limites do bloco", texto)
+
+    def test_meio_centavo_arredonda_para_cima_no_grafico(self):
+        g = grafico(S.bloco_vereador(contexto(linhas=[r("a", "2025-01", 100.5), r("a", "2025-02", 100.49)]), VERS[0]))
+        self.assertIn("2025-01: 101 | R$ 100,50", g)
+        self.assertIn("2025-02: 100 | R$ 100,49", g)
 
     def test_texto_passa_na_neutralidade(self):
         for texto in (S.bloco_lista(contexto()), S.bloco_vereador(contexto(), VERS[0]), S.bloco_vereador(contexto(), VERS[2])):
