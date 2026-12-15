@@ -46,12 +46,17 @@ def montar():
     n_outro = sum(1 for p in props if "outro" in C.categorias(p))
 
     ctx = {"dados": C.J, "anos": C.config.anos_da_cobertura(C.CFG, C.COBERTURA), "amostra": C.AMOSTRA, "data_coleta": C.CFG["data_coleta"],
-           "vereadores": vers, "d_vereador": d_vereador, "esc": esc, "wl": wl, "tabela": tabela}
+           "vereadores": vers, "d_vereador": d_vereador, "esc": esc, "wl": wl, "tabela": tabela, "comum": C}
     skills = habilidades.Habilidades(habilidades.descobrir(), ctx)
     for v in vers:
         montar_vereador(w, v, d_vereador(v), por_ver[v["id"]], nomes, sess, pres, com, votos, skills)
     montar_raiz(w, vers, props, n_outro, skills)
-    return w
+    extras = []
+    for modulo, raiz in skills.com_paginas():
+        extra = C.Wiki(raiz["d"], raiz["tags"])
+        modulo.paginas(ctx, extra)
+        extras.append(extra)
+    return w, extras
 
 
 def montar_vereador(w, v, d, minhas, nomes, sess, pres, com, votos, skills):
@@ -186,8 +191,10 @@ def montar_raiz(w, vers, props, n_outro, skills):
 
 
 def main():
-    w = montar()
+    w, extras = montar()
     w.escrever()
+    for extra in extras:
+        extra.escrever()
 
 
 if __name__ == "__main__":

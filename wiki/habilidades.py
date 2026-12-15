@@ -35,6 +35,10 @@ class Habilidades:
         textos = (getattr(m, funcao)(self.ctx, *args) for m in self.modulos if hasattr(m, funcao))
         return [t for t in textos if t]
 
+    def com_paginas(self):
+        """Módulos que criam páginas próprias: declaram `RAIZ` ({'d', 'tags'}) e `paginas(ctx, wiki)`."""
+        return [(m, m.RAIZ) for m in self.modulos if hasattr(m, "paginas") and hasattr(m, "RAIZ")]
+
     def vereador(self, v):
         return self._blocos("bloco_vereador", v)
 
