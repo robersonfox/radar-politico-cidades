@@ -165,7 +165,7 @@ for d, ev in eventos.items():
         if fh.read() != ev["content"]:
             falha(f"{d}: conteudo difere da entrada .adoc")
     pl = tags.get("parent", [])
-    if d in RAIZES_ESPERADAS:
+    if d in RAIZES_ESPERADAS or d in hierarquia.RAIZES_OPCIONAIS:
         if pl:
             falha(f"{d}: raiz com parent")
     else:
@@ -244,8 +244,8 @@ for d in pais:
         falha(f"{d}: profundidade {prof} (maximo 2)")
     prof_max = max(prof_max, prof)
 sem_pai = sorted(d for d in ds if d not in pais)
-if set(sem_pai) != set(RAIZES_ESPERADAS) & ds:
-    falha(f"paginas sem parent alem das raizes: {sorted(set(sem_pai) - set(RAIZES_ESPERADAS))}")
+if set(sem_pai) != (set(RAIZES_ESPERADAS) | hierarquia.RAIZES_OPCIONAIS) & ds:
+    falha(f"paginas sem parent alem das raizes: {sorted(set(sem_pai) - set(RAIZES_ESPERADAS) - hierarquia.RAIZES_OPCIONAIS)}")
 
 # ---- artigos
 n_artigos = 0

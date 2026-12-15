@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 RAIZES = {"vereadores", "prefeito", "comissoes-e-sessoes"}
+RAIZES_OPCIONAIS = {"bairros"}  # criadas por skills (ex.: bairros); so existem se a skill rodou
 
 
 def normalizar(d):
@@ -19,8 +20,13 @@ def _mais_curto(d, prefixo, todas):
 def pai(d, todas=()):
     """d da pagina pai, ou None para as raizes. `todas` e o conjunto de d existentes (usado nas paginas de vereador e de comissao,
     cujas subpaginas e partes tem o d da pagina principal como prefixo)."""
-    if d in RAIZES:
+    if d in RAIZES or d in RAIZES_OPCIONAIS:
         return None
+    if d.startswith("bairros-"):
+        return "bairros"
+    if d.startswith("bairro-"):
+        parte = re.fullmatch(r"(bairro-.+)-parte-\d+", d)
+        return parte.group(1) if parte and parte.group(1) in todas else "bairros"
     if d.startswith("prefeito-"):
         return "prefeito"
     if d.startswith("vereador-"):

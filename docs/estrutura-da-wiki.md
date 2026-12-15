@@ -11,11 +11,13 @@ Toda página tem a tag `parent`, exceto as 3 raízes. A regra única está em `w
 | `vereadores` | Vereadores | `gerar_wiki.py` |
 | `prefeito` | Prefeito (ou o valor de `textos.titulo_executivo`) | `gerar_prefeito.py` |
 | `comissoes-e-sessoes` | Comissões e sessões | `gerar_comissoes_sessoes.py` |
+| `bairros` | Bairros (opcional) | skill `bairros`, chamada por `gerar_wiki.py`; só existe se algum bairro for citado nas ementas |
 
 Árvore:
 
 - `vereadores` -> `vereador-<nome>` (um por vereador) -> subpáginas: `-indicacoes-<ano>`, `-mocoes`, `-projetos`, `-leis-e-normas` (só as que têm itens), `-presenca`, `-votos` (só existe se os dados trouxerem votos nominais). Páginas grandes se dividem em `-parte-2`, `-parte-3` (filhas do mesmo pai).
 - `prefeito` -> `prefeito-projetos-<ano>`, `prefeito-leis-<ano>`, `prefeito-vetos` (só as que têm itens).
+- `bairros` -> `bairro-<nome>` (um por bairro citado nas ementas; listas longas se dividem em `-parte-N`, filhas do bairro; o pai é sempre `bairros`, nunca outro bairro cujo nome seja prefixo). Raiz opcional, criada pela skill `bairros`.
 - `comissoes-e-sessoes` -> `comissao-<nome>` (uma por comissão dos dados) -> `comissao-<nome>-reunioes-<ano>`; e `sessoes-plenarias-<ano>` -> `sessao-AAAA-MM-DD-<tipo>` (uma por sessão plenária; sessões muito longas se dividem em `-parte-N`, filhas do índice do ano).
 - Os artigos (apresentação, glossário e classificação dos partidos) não são páginas da wiki: ficam em `saida/artigos/` e são publicados como artigos do perfil. As páginas da wiki linkam para o glossário e para a classificação.
 

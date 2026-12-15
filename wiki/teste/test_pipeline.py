@@ -151,6 +151,60 @@ class PipelineExemploTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("image::", pagina)
 
+    def test_skill_bairros_cria_raiz_e_pagina_do_bairro_citado_na_ementa(self):
+        dados = tempfile.mkdtemp(prefix="dados-bairros-")
+        saida = tempfile.mkdtemp(prefix="saida-bairros-")
+        try:
+            tratado = os.path.join(dados, "tratado")
+            shutil.copytree(os.path.join(RAIZ, "exemplo", "dados", "tratado"), tratado)
+            caminho = os.path.join(tratado, "proposicoes.json")
+            props = json.loads(ler(caminho))
+            alvo = next(p for p in props if any(a["categoria"] == "vereador" for a in p["autores"]))
+            alvo["ementa"] = "Indica a poda de árvores na Rua Exemplo, no Bairro Jardim Exemplo."
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump(props, f, ensure_ascii=False)
+            r = roda(saida, (), {"DADOS_TRATADO": tratado, "CIDADE_CONFIG": os.path.join(RAIZ, "exemplo", "cidade.config.json")})
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            entradas = os.path.join(saida, "wiki", "entradas")
+            self.assertIn("Jardim Exemplo", ler(os.path.join(entradas, "bairros.adoc")))
+            pagina = ler(os.path.join(entradas, "bairro-jardim-exemplo.adoc"))
+            self.assertIn("Ementa: Indica a poda de árvores", pagina)
+            evento = json.loads(ler(os.path.join(saida, "wiki", "eventos", "bairro-jardim-exemplo.json")))
+            self.assertIn(["parent", "bairros"], evento["tags"])
+        finally:
+            shutil.rmtree(dados, ignore_errors=True)
+            shutil.rmtree(saida, ignore_errors=True)
+
+    def test_pagina_de_bairro_de_execucao_anterior_e_removida_quando_a_ementa_deixa_de_citar(self):
+        dados = tempfile.mkdtemp(prefix="dados-bairros2-")
+        saida = tempfile.mkdtemp(prefix="saida-bairros2-")
+        try:
+            tratado = os.path.join(dados, "tratado")
+            shutil.copytree(os.path.join(RAIZ, "exemplo", "dados", "tratado"), tratado)
+            caminho = os.path.join(tratado, "proposicoes.json")
+            props = json.loads(ler(caminho))
+            original = ler(caminho)
+            alvo = next(p for p in props if any(a["categoria"] == "vereador" for a in p["autores"]))
+            alvo["ementa"] = "Indica a poda de árvores no Bairro Jardim Exemplo."
+            env = {"DADOS_TRATADO": tratado, "CIDADE_CONFIG": os.path.join(RAIZ, "exemplo", "cidade.config.json")}
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump(props, f, ensure_ascii=False)
+            self.assertEqual(roda(saida, (), env).returncode, 0)
+            entradas = os.path.join(saida, "wiki", "entradas")
+            self.assertTrue(os.path.exists(os.path.join(entradas, "bairro-jardim-exemplo.adoc")))
+            with open(caminho, "w", encoding="utf-8") as f:
+                f.write(original)
+            r = roda(saida, (), env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(entradas, "bairro-jardim-exemplo.adoc")))
+            self.assertFalse(os.path.exists(os.path.join(entradas, "bairros.adoc")))
+        finally:
+            shutil.rmtree(dados, ignore_errors=True)
+            shutil.rmtree(saida, ignore_errors=True)
+
+    def test_sem_bairro_nas_ementas_nao_cria_a_raiz(self):
+        self.assertFalse(os.path.exists(os.path.join(self.saida, "wiki", "entradas", "bairros.adoc")))
+
     def test_verificador_reprova_palavra_de_julgamento(self):
         saida = tempfile.mkdtemp(prefix="saida-neg-")
         try:

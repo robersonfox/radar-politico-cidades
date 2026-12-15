@@ -20,8 +20,9 @@ Pastas que começam com `.` ou `_` e pastas sem `skill.py` são ignoradas. A pas
 | `DADOS` | não | Lista de arquivos de `dados/tratado/` sem a extensão (ex.: `["proposicoes"]`). Se algum faltar, a skill é ignorada |
 | `bloco_vereador(ctx, vereador)` | não | Devolve AsciiDoc (texto, com o título de seção `==`) para o fim do resumo da página de cada vereador, ou `None` |
 | `bloco_lista(ctx)` | não | Devolve AsciiDoc para a página da lista de vereadores (`vereadores`), ou `None` |
+| `RAIZ` e `paginas(ctx, wiki)` | não, sempre juntos | Para a skill que cria páginas próprias. `RAIZ` é `{"d": "<raiz>", "tags": [...]}`; o gerador cria uma `Wiki` com esse `d` e as `tags` e passa ao `paginas`, que registra as páginas nela (`wiki.guarda(...)` ou `ctx["comum"].paginar(wiki, ...)`). A raiz precisa estar em `RAIZES_OPCIONAIS` de `wiki/hierarquia.py`, com a regra de pai das páginas filhas. Sem páginas registradas, o gerador apenas apaga as páginas da execução anterior dessa raiz |
 
-`ctx` é um dicionário com: `dados(nome)` (lê `dados/tratado/<nome>.json`), `anos` (anos cobertos; em amostra, os de `cobertura.json`), `amostra` (booleano), `data_coleta` (`AAAA-MM-DD`), `vereadores` (lista de `vereadores.json` em ordem alfabética), `d_vereador(v)`, e os auxiliares de texto `esc`, `wl` e `tabela` (os mesmos de `wiki/comum.py`). As skills são chamadas em ordem alfabética de pasta. O código de descoberta está em `wiki/habilidades.py`.
+`ctx` é um dicionário com: `dados(nome)` (lê `dados/tratado/<nome>.json`), `anos` (anos cobertos; em amostra, os de `cobertura.json`), `amostra` (booleano), `data_coleta` (`AAAA-MM-DD`), `vereadores` (lista de `vereadores.json` em ordem alfabética), `d_vereador(v)`, e os auxiliares de texto `esc`, `wl` e `tabela` (os mesmos de `wiki/comum.py`) e `comum` (o próprio módulo `wiki/comum.py`, para `paginar`, `item_proposicao`, `url_macro`, `ascii_slug` e as constantes do config). As skills são chamadas em ordem alfabética de pasta. O código de descoberta está em `wiki/habilidades.py`.
 
 ## Regras
 
@@ -66,6 +67,7 @@ Vereador Dois: 0
 
 ## Skills disponíveis
 
+- [`bairros`](../skills/bairros/SKILL.md): raiz `bairros` e uma página por bairro citado nas ementas das proposições dos vereadores, com os nomes como a câmara escreve (não é lista oficial de bairros).
 - [`atividade`](../skills/atividade/SKILL.md): proposições ao longo do tempo: gráfico de linha em cada vereador e gráfico de barras na lista de vereadores, com a quebra por tipo ao passar o mouse.
 
 ## Testes
