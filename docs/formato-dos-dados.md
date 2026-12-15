@@ -10,7 +10,7 @@ Regras gerais:
 - Textos oficiais (ementa, título da matéria, situação, resultado, cargo, voto) são gravados exatamente como a câmara publica, sem corrigir nem resumir. A wiki os repete e o verificador exige que toda ementa exista literalmente nos dados.
 - Links (`url`, `documento_url`) podem ser absolutos (`https://...`) ou relativos à `camara.url_base` do config (começando com `/`).
 - Campos não usados pelos geradores podem existir e são ignorados.
-- Só nome parlamentar, partido e cargo dos vereadores: não coloque CPF, telefone, e-mail, endereço nem data de nascimento.
+- Só nome parlamentar, partido, cargo e foto oficial (link) dos vereadores: não coloque CPF, telefone, e-mail, endereço nem data de nascimento.
 - Arquivo obrigatório ausente: o gerador falha. `votos.json` é opcional.
 
 ## `vereadores.json` (obrigatório)
@@ -21,9 +21,10 @@ Regras gerais:
 | `nome_parlamentar` | texto | Nome usado nas páginas e para gerar o `d` (`vereador-<nome sem acento>`). Deve ser único |
 | `partido` | texto | Sigla em maiúsculas, como a câmara publica. Ex.: `"PSD"` |
 | `url` | texto | Perfil oficial do vereador na câmara |
+| `foto` | texto/null | Opcional. Link da foto oficial, no domínio da câmara. A wiki mostra a imagem no topo da página do vereador; o link é referenciado, não copiado. Cada coletor preenche o campo só quando a plataforma da câmara expõe a foto; hoje apenas `coletor/cmbh.py` o faz, e nos demais o campo fica ausente |
 
 ```json
-{"id": "vereador-um", "nome_parlamentar": "Vereador Um", "partido": "PSD", "url": "/vereadores/vereador-um"}
+{"id": "vereador-um", "nome_parlamentar": "Vereador Um", "partido": "PSD", "url": "/vereadores/vereador-um", "foto": "/fotos/vereador-um.jpg"}
 ```
 
 ## `proposicoes.json` (obrigatório)

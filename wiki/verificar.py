@@ -200,6 +200,13 @@ for d, ev in eventos.items():
         R["links_conferidos"] += 1
         if not link_permitido(u):
             falha(f"{d}: link nao oficial/desconhecido ou artigo ausente {u}")
+    for linha in re.findall(r"^image::.*$", corpo, flags=re.M):
+        m = re.fullmatch(r"image::(https?://[^\s\[\]{}]+)\[Foto de [^\[\]]*\]", linha)
+        R["links_conferidos"] += 1
+        if not m:
+            falha(f"{d}: linha de imagem fora do padrao ou com caracteres invalidos: {linha[:80]}")
+        elif not link_permitido(m.group(1)):
+            falha(f"{d}: imagem fora do dominio da Camara {m.group(1)}")
     # ementas
     for linha in corpo.split("\n"):
         m = re.match(r"Ementa: (.*?)(?: \+)?$", linha)

@@ -118,6 +118,39 @@ class PipelineExemploTest(unittest.TestCase):
             shutil.rmtree(dados, ignore_errors=True)
             shutil.rmtree(saida, ignore_errors=True)
 
+    def roda_com_foto(self, foto):
+        dados = tempfile.mkdtemp(prefix="dados-foto-")
+        saida = tempfile.mkdtemp(prefix="saida-foto-")
+        try:
+            tratado = os.path.join(dados, "tratado")
+            shutil.copytree(os.path.join(RAIZ, "exemplo", "dados", "tratado"), tratado)
+            caminho = os.path.join(tratado, "vereadores.json")
+            vereadores = json.loads(ler(caminho))
+            vereadores[0]["foto"] = foto
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump(vereadores, f, ensure_ascii=False)
+            r = roda(saida, (), {"DADOS_TRATADO": tratado, "CIDADE_CONFIG": os.path.join(RAIZ, "exemplo", "cidade.config.json")})
+            adoc = os.path.join(saida, "wiki", "entradas", "vereador-vereador-um.adoc")
+            return r, (ler(adoc) if os.path.exists(adoc) else "")
+        finally:
+            shutil.rmtree(dados, ignore_errors=True)
+            shutil.rmtree(saida, ignore_errors=True)
+
+    def test_foto_do_vereador_aparece_no_topo_da_pagina(self):
+        r, pagina = self.roda_com_foto("/fotos/vereador-um.jpg")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(pagina.startswith("image::https://camara.exemplo.invalid/fotos/vereador-um.jpg[Foto de Vereador Um]"), pagina[:200])
+
+    def test_verificador_reprova_foto_fora_do_dominio_da_camara(self):
+        r, _ = self.roda_com_foto("https://outro-site.invalid/foto.jpg")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("imagem fora do dominio da Camara", r.stdout)
+
+    def test_foto_com_atributo_injetado_nao_entra_na_pagina(self):
+        r, pagina = self.roda_com_foto("/x.jpg[,,link=https://outro.invalid]")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("image::", pagina)
+
     def test_verificador_reprova_palavra_de_julgamento(self):
         saida = tempfile.mkdtemp(prefix="saida-neg-")
         try:
