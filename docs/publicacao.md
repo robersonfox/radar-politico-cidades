@@ -6,7 +6,7 @@ Este guia explica como publicar a wiki, os artigos e o perfil de uma cidade (exe
 
 1. `npm install`
 2. Copie `cidade.config.exemplo.json` para `cidade.config.json` e preencha. Campos usados na publicação:
-   - `perfil.handle`, `perfil.pubkey` (64 caracteres hexadecimais), `perfil.nome_exibicao`, `perfil.sobre`, `perfil.imagem`, `perfil.banner` e, opcionalmente, `perfil.website`;
+   - `perfil.handle`, `perfil.pubkey` (64 caracteres hexadecimais), `perfil.nome_exibicao` e `perfil.sobre`; são opcionais `perfil.imagem`, `perfil.banner` e `perfil.website` (sem eles, o perfil já publicado no The Hakon mantém a imagem e o banner que tiver);
    - `relays` (opcional): lista de `wss://` onde publicar; sem ela vale a lista padrão (`publicar/lib/relays-padrao.mjs`);
    - `thehakon.base_url` (padrão `https://thehakon.com`) e `thehakon.relays_leitura` (opcional; padrão: os mesmos `relays`).
 3. Confirme que existem os arquivos gerados: eventos da wiki em `saida/wiki/eventos/*.json` e artigos em `saida/artigos/<d>.md` + `<d>.json`.

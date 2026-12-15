@@ -30,6 +30,16 @@ test('campos obrigatórios ausentes geram erro claro', () => {
   assert.throws(() => validarConfig({ perfil: { handle: 'Inválido!' }, relays: [] }), (e) => /perfil\.handle/.test(e.message) && /perfil\.pubkey/.test(e.message) && /relays/.test(e.message) && /nome_exibicao/.test(e.message));
 });
 
+test('imagem e banner do perfil são opcionais, mas se vierem precisam ser https', () => {
+  const bruta = configBruta(pubkey);
+  delete bruta.perfil.imagem;
+  delete bruta.perfil.banner;
+  const { perfil } = validarConfig(bruta);
+  assert.equal(perfil.imagem, undefined);
+  assert.equal(perfil.banner, undefined);
+  assert.throws(() => validarConfig(configBruta(pubkey, { perfil: { ...bruta.perfil, imagem: 'http://x.invalid/a.png' } })), /perfil\.imagem/);
+});
+
 test('pubkey precisa ter 64 caracteres hexadecimais', () => {
   assert.throws(() => validarConfig(configBruta('abc')), /perfil\.pubkey/);
 });

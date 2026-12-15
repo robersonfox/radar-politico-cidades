@@ -29,9 +29,9 @@ export function validarConfig(bruto) {
   if (!HEX64.test(perfil.pubkey ?? '')) erros.push('perfil.pubkey obrigatório (64 caracteres hexadecimais minúsculos)');
   if (!textoNaoVazio(perfil.nome_exibicao)) erros.push('perfil.nome_exibicao obrigatório');
   if (!textoNaoVazio(perfil.sobre)) erros.push('perfil.sobre obrigatório');
-  if (!urlHttps(perfil.imagem)) erros.push('perfil.imagem obrigatório (URL https)');
-  if (!urlHttps(perfil.banner)) erros.push('perfil.banner obrigatório (URL https)');
-  if (perfil.website !== undefined && perfil.website !== '' && !urlHttps(perfil.website)) erros.push('perfil.website deve ser uma URL https');
+  for (const campo of ['imagem', 'banner', 'website']) {
+    if (perfil[campo] !== undefined && perfil[campo] !== '' && !urlHttps(perfil[campo])) erros.push(`perfil.${campo} deve ser uma URL https`);
+  }
   const relays = bruto?.relays ?? RELAYS_PADRAO;
   if (!Array.isArray(relays) || relays.length === 0 || !relays.every(urlRelay)) erros.push('relays deve ser uma lista de URLs wss://');
   const hakon = bruto?.thehakon ?? {};
@@ -47,8 +47,8 @@ export function validarConfig(bruto) {
       pubkey: perfil.pubkey,
       nomeExibicao: perfil.nome_exibicao.trim(),
       sobre: perfil.sobre.trim(),
-      imagem: perfil.imagem,
-      banner: perfil.banner,
+      imagem: textoNaoVazio(perfil.imagem) ? perfil.imagem : undefined,
+      banner: textoNaoVazio(perfil.banner) ? perfil.banner : undefined,
       website: textoNaoVazio(perfil.website) ? perfil.website : undefined,
     },
     relays: [...relays],
